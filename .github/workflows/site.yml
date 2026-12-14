@@ -25,7 +25,8 @@ jobs:
       - name: 시트 기록 반영
         if: github.event_name != 'push'
         env:
-          KOGUNG_CONFIG: ${{ secrets.KOGUNG_CONFIG }}
+          APPS_URL: ${{ secrets.APPS_URL }}
+          YES24_KEY: ${{ secrets.YES24_KEY }}
         run: |
           pip install --quiet pillow
           npm pack pretendard@1.3.9 --silent >/dev/null && tar xzf pretendard-1.3.9.tgz

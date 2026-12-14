@@ -1,10 +1,9 @@
 """Pull the archive sheet, turn it into the public, name-free data, add covers and spines for new books, rebuild the site.
 
-Runs every day in GitHub Actions. Everything private comes from the KOGUNG_CONFIG secret (JSON):
-  apps_url   the club's Apps Script address (its raw data has members' full names, so it never goes in the repo)
-  yes24_key  YES24 Open API key (for spine images)
-  names      members' names: the build refuses to publish any text that contains one
-  theme_fix  sheet themes that mention a member, mapped to how they should read on the site
+Runs every day in GitHub Actions with two secrets:
+  APPS_URL   the club's Apps Script address (its raw data has members' full names, so it never goes in the repo)
+  YES24_KEY  YES24 Open API key (for spine images)
+Members' names are read from the sheet itself at run time; any public text that contains one stops the update.
 """
 import json, os, re, sys, io, time, hashlib, urllib.request, urllib.parse
 from datetime import datetime, timedelta
@@ -13,11 +12,11 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 P = lambda *a: os.path.join(ROOT, *a)
 
-raw = os.environ.get('KOGUNG_CONFIG', '').strip()
-if not raw:
-    print('KOGUNG_CONFIG가 없어 시트 반영을 건너뜁니다.'); sys.exit(0)
-CFG = json.loads(raw)
-API, KEY, NAMES, THEME_FIX = CFG['apps_url'], CFG.get('yes24_key', ''), CFG['names'], CFG.get('theme_fix', {})
+API, KEY = os.environ.get('APPS_URL', '').strip(), os.environ.get('YES24_KEY', '').strip()
+if not API:
+    print('APPS_URL이 없어 시트 반영을 건너뜁니다.'); sys.exit(0)
+NAMES = []  # filled from the sheet in main()
+THEME_FIX = {'(참고: 양수 1박 2일)': '양수 1박 2일 나들이', '(참고: 서도호 전시, 강연)': '서도호 전시·강연 관람', '병렬 독서 3회차': '병렬 독서'}
 YES = 'https://apis.yes24.com/v1/goods/'
 PLACEHOLDER = '198fae0afee2d702b843f0d3ea8d4c1c'  # YES24 "이미지 준비중"
 
@@ -60,8 +59,20 @@ def theme(t):
     t = re.sub(r'\(총 (\d+)권\)', r' (\1권)', t)
     if ' - ' in t:
         a, b = t.split(' - ', 1)
-        return a if any(n in b for n in NAMES) else f'{a} · {b}'
+        if any(n in b for n in NAMES): return a
+        t = f'{a} · {b}'
+    if any(n in t for n in NAMES):  # '○○샘 결혼식' -> '멤버 결혼식', 이름뿐이면 비움
+        names = '|'.join(sorted(map(re.escape, NAMES), key=len, reverse=True))
+        t = re.sub(f'({names})(이형|이누나|샘|쌤|형|누나|언니|오빠|씨|님)?', '멤버', t)
+        if re.fullmatch(r'(?:멤버|[\s?!.,·&])+', t): return ''
     return t
+
+
+def member_names(d, x):
+    full = {str(c).strip() for k in ('reviews', 'attendance', 'completion') for c in (x.get(k) or [[]])[0][3:]}
+    full |= {str(r[5]).strip() for r in d['data'][2:] if len(r) > 5}
+    full = {n for n in full if re.fullmatch(r'[가-힣]{2,4}', n)}
+    return sorted(full | {n[1:] for n in full if len(n) == 3})
 
 
 def text(s):
@@ -133,6 +144,8 @@ def main():
     import art, build_site
     site = json.load(open(P('data', 'site.json'))); meta = json.load(open(P('data', 'meta.json')))
     d = api(); x = api(action='extra')
+    NAMES[:] = member_names(d, x)
+    if len(NAMES) < 10: raise SystemExit('시트에서 멤버 이름을 찾지 못해 멈춥니다.')
     links = sorted({l for l in d['links'][2:] if l})
     for l in links:
         if not meta.get(l):
