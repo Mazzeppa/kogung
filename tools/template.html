@@ -205,7 +205,12 @@ button:hover>.cv{transform:translateY(-4px)}
 .cv.sm{padding:0;border-radius:2px;box-shadow:none}
 .cv.sm>span{display:none}
 .nowbuy:empty{display:none}.nowbuy{margin-top:24px}
-.adn{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--soft)}
+.yw{position:relative;display:inline-flex}
+.yw .adn{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:max-content;max-width:min(300px,calc(100vw - 48px));margin:0;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:1.5;text-align:left;white-space:normal;box-shadow:0 12px 30px -12px #0008;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.yw .adn::after{content:"";position:absolute;left:22px;top:100%;border:6px solid transparent;border-top-color:var(--ink)}
+.yw:hover .adn,.yw:focus-within .adn{opacity:1;visibility:visible;transform:none}
+/* 마우스가 없는 터치 화면에서는 말풍선 대신 버튼 아래에 적어 둬요 */
+@media (hover:none){.yw{display:block}.yw .adn{position:static;width:auto;max-width:none;margin:8px 0 0;padding:0;background:none;color:var(--soft);box-shadow:none;opacity:1;visibility:visible;transform:none}.yw .adn::after{display:none}.acts .yw{display:contents}.acts .yw .adn{order:9;flex-basis:100%;margin:2px 0 0}}
 @media(max-width:860px){.now{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.lineup{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.slot p{font-size:13px}}
 </style>
@@ -228,7 +233,7 @@ button:hover>.cv{transform:translateY(-4px)}
 .side img{display:block;width:min(180px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:4px;box-shadow:0 18px 40px -18px #000}
 .side .m{margin:18px 0 0;font-size:14px;line-height:1.6;color:var(--soft)}
 .side .btn{margin-top:16px}
-.side .y24s .btn{margin-top:10px}.side .y24s .adn{font-size:12px;max-width:30ch}
+.side .y24s .btn{margin-top:10px}
 .story h3{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.04em}
 .qt{margin:32px 0 0}
 .qt blockquote{margin:0;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.035em;line-height:1.38}
@@ -444,8 +449,6 @@ button:hover>.cv{transform:translateY(-4px)}
 .also span{margin-left:4px;color:var(--soft)}
 .empty{margin:24px 0 8px;color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts .kb{margin:0}
-.yb{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1px solid var(--line);border-radius:999px;color:inherit;font-size:15px;font-weight:600;text-decoration:none}.yb:hover{border-color:var(--ink)}
-.acts .adn{flex-basis:100%;margin:2px 0 0}
 .shr{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:600}.shr svg{width:18px;height:18px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,10px);padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 .ytp{margin:22px 0 4px}.ytp:empty{display:none}.ytt{display:flex;gap:6px;margin-bottom:10px}.ytt button{min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:600;opacity:.7}.ytt button[aria-selected=true]{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
@@ -486,10 +489,12 @@ const md=d=>{const p=d.split('-');return `${+p[1]}월 ${+p[2]}일`};
 const long=d=>{const p=d.split('-');return `${p[0]}년 ${+p[1]}월 ${+p[2]}일`};
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const isTopic=b=>/ 읽기 · /.test(b.title);
-/* 예스24 구매 링크: 애드온 링크일 때는 바로 옆에 수수료를 받는다는 사실을 적어요 */
+/* 예스24 링크: 애드온 링크일 때는 버튼에 마우스를 올리면 수수료 안내가 말풍선으로 떠요 (터치 화면은 버튼 아래) */
 const AD='예스24 링크로 구매하시면 홈페이지 운영자가 구매 금액의 3%를 예스24로부터 수수료로 받아요.';
-const ybuy=(b,cls,label)=>b&&b.y24?`<a class="${cls}" href="${esc(b.y24)}" target="_blank" rel="${b.ad?'sponsored noopener':'noopener'}">${label||'예스24에서 구매하기'}</a>`:'';
-const adn=b=>b&&b.y24&&b.ad?`<p class="adn">${AD}</p>`:'';
+let adc=0;
+const ybuy=(b,cls,label)=>{if(!b||!b.y24)return '';const id='ad'+(++adc);
+  const a=`<a class="${cls}" href="${esc(b.y24)}" target="_blank" rel="${b.ad?'sponsored noopener':'noopener'}"${b.ad?` aria-describedby="${id}"`:''}>${label||'예스24에서 보기'}</a>`;
+  return b.ad?`<span class="yw">${a}<span class="adn" role="tooltip" id="${id}">${AD}</span></span>`:a};
 const cover=(b,sm)=>{if(C.has(b.no))return `<span class="cv img${sm?' sm':''}"><img src="covers/${b.no}.jpg" alt="" loading="lazy" decoding="async"></span>`;const g=grp(b.genre);return `<span class="cv${sm?' sm':''}" style="--c:${g[1]};--t:${g[2]}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></span>`};
 const read=B.filter(done).sort((a,b)=>a.no-b.no);
 
@@ -530,7 +535,7 @@ $('lineup').innerHTML=B.filter(b=>b.season===S).sort((a,b)=>a.no-b.no).map(b=>{
   const st=b.date?`${md(b.date)}에 읽음`:b.no===nextNo?'다음 모임':'읽을 예정';
   return `<li class="slot${b.no===nextNo?' next':''}"><button data-no="${b.no}" aria-label="${esc(b.title)} 기록 보기">${cover(b)}</button><p><b>${st}</b>${esc(b.title)}</p></li>`;
 }).join('');
-{const n=byNo.get(nextNo);if(n&&n.y24)$('nowbuy').innerHTML=ybuy(n,'btn solid','다음 책 예스24에서 구매하기')+adn(n)}
+{const n=byNo.get(nextNo);if(n&&n.y24)$('nowbuy').innerHTML=ybuy(n,'btn solid','다음 책 예스24에서 보기')}
 
 /* 멤버 한줄평 */
 $('notes').innerHTML=B.filter(b=>(R[b.no]||b.sum)&&!STORY[b.no]).sort((a,b)=>b.no-a.no).map(b=>`<li class="nt"><button class="nc" data-no="${b.no}" aria-label="${esc(b.title)} 기록 보기">${cover(b,1)}</button><div><button class="ntt" data-no="${b.no}">『${esc(b.title)}』</button><time>${ymd(b.date)} · ${b.season}번째 바퀴</time>${(R[b.no]||[]).map(t=>`<q>${esc(t)}</q>`).join('')}${b.sum?`<q>${esc(b.sum)}<small>모임 총평</small></q>`:''}</div></li>`).join('');
@@ -587,7 +592,7 @@ function show(no){
   ${VIDEO[no]?`<div class="dsec"><h3>독서모임 팟캐스트</h3><div class="ytp">${player(no)}</div></div>`:''}
   ${has?'':`<p class="empty">${done(b)?'이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요.':'아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요.'}</p>`}
   ${same.length?`<div class="dsec"><h3>${au.length>1?'같은 작가':esc(au[0])}의 다른 모임</h3><ul class="also">${same.map(x=>`<li><button data-no="${x.no}">『${esc(x.title)}』<span>${x.date?x.date.slice(0,4):''}</span></button></li>`).join('')}</ul></div>`:''}
-  <div class="acts">${b.url?`<a class="kb" href="${esc(b.url)}" target="_blank" rel="noopener">교보문고에서 책 소개 보기</a>`:''}${ybuy(b,'yb')}<button class="shr" type="button" data-share="${no}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>이 책 공유하기</button>${adn(b)}</div>
+  <div class="acts">${ybuy(b,'kb')}<button class="shr" type="button" data-share="${no}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>이 책 공유하기</button></div>
   <nav class="dn" aria-label="다른 모임">${pv?`<button data-no="${pv.no}">← ${esc(pv.title)}</button>`:'<span></span>'}${nx?`<button data-no="${nx.no}">${esc(nx.title)} →</button>`:''}</nav>`;
   ov.hidden=false;document.body.classList.add('lock');pn.scrollTop=0;$('x').focus();
 }
@@ -616,7 +621,7 @@ list();route();
 document.querySelectorAll('[data-yt]').forEach(el=>{el.innerHTML=player(+el.dataset.yt)});
 // 나눈 이야기: 책 표지 옆에 예스24 구매 링크
 document.querySelectorAll('article.story[id^="talk-"]').forEach(a=>{const b=byNo.get(+a.id.slice(5)),s=a.querySelector('.side>div');if(!b||!b.y24||!s)return;
-  const w=document.createElement('div');w.className='y24s';w.innerHTML=ybuy(b,'btn')+adn(b);s.append(w)});
+  const w=document.createElement('div');w.className='y24s';w.innerHTML=ybuy(b,'btn');s.append(w)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-yv]');if(!t)return;const w=t.closest('.ytp'),id=t.dataset.yv;
   w.querySelectorAll('[data-yv]').forEach(x=>x.setAttribute('aria-selected',x===t?'true':'false'));
   w.querySelector('iframe').src=`https://www.youtube.com/embed/${id}?rel=0`;w.querySelector('.ywatch').href=`https://www.youtube.com/watch?v=${id}`});
