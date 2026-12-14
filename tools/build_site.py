@@ -153,6 +153,11 @@ def main():
             art.og_image(b, cov, P('og', f'{no}.jpg')); H[str(no)] = key; made += 1
     for k in list(H):
         if k not in keep: H.pop(k)
+    import shutil  # 시트에서 제목이 지워진 책의 페이지와 미리보기는 정리
+    for k in os.listdir(P('b')):
+        if k not in keep: shutil.rmtree(P('b', k))
+    for f in os.listdir(P('og')):
+        if f.endswith('.jpg') and f[:-4] not in keep: os.remove(P('og', f))
     json.dump(H, open(hpath, 'w'), indent=0, sort_keys=True)
     urls = [f'{SITE}/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
     open(P('sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
