@@ -2,10 +2,10 @@
 
 Runs every day in GitHub Actions with two secrets:
   APPS_URL   the club's Apps Script address (its raw data has members' full names, so it never goes in the repo)
-  YES24_KEY  YES24 Open API key (for spine images)
+  YES24_KEY  YES24 Open API key (for spine images and YES24 links; once the key has the 애드온 add-on, the links are add-on links)
 Members' names are read from the sheet itself at run time; any public text that contains one stops the update.
 """
-import json, os, re, sys, io, time, hashlib, urllib.request, urllib.parse
+import json, os, re, sys, io, time, hashlib, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timedelta
 from PIL import Image
 
@@ -41,7 +41,9 @@ def get(url, yes=False, t=90):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=t) as r: return r.read()
         except Exception as e:
-            err = e; time.sleep(2 + 3 * i)
+            err = e
+            if isinstance(e, urllib.error.HTTPError) and 400 <= e.code < 500 and e.code != 429: break  # 없는 책·키 오류는 다시 물어도 같아요
+            time.sleep(2 + 3 * i)
     raise err
 
 
@@ -107,10 +109,11 @@ def build(d, x, meta):
         ttl_c = title(ttl) if str(ttl).strip() else ''
         author = re.sub(r'\s*,\s*', ', ', str(author)).replace('(시인)', '').replace('클레이 키건', '클레어 키건').strip()
         if author == '-': author = ''
-        m = meta.get(link) or {}
+        m = meta.get(link) or {}; y = m.get('y24') or {}
         B.append([no, DATE_FIX.get(no, kdate(dt)), ttl_c, author, genre, s, extra, theme(thm),
                   '' if summary in SUM_DROP else text(summary), str(place), link or '', m.get('publisher') or '',
-                  (m.get('publishedDate') or '')[:4], att.get(no, 0)])
+                  (m.get('publishedDate') or '')[:4], att.get(no, 0),
+                  y.get('a') or y.get('l') or '', 1 if y.get('a') else 0])  # 예스24 링크, 애드온 링크인지
     R = {}
     for r in x['reviews'][1:]:
         t = [text(c) for c in r[3:] if str(c).strip()]
@@ -140,6 +143,40 @@ def yes24_spine(isbn, no):
     return round(im.width / im.height, 4)
 
 
+def yes24_item(isbn):
+    """예스24 상품 번호와 링크. 키에 애드온을 신청해 두면 addOnLink(수익 연결 링크)도 함께 와요."""
+    try:
+        j = json.loads(get(YES + 'itemDetail?searchType=ISBN13&detail=N&query=' + isbn, yes=True))
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404): return {'id': 0, 'l': '', 'a': ''}  # 예스24에 없는 책
+        raise
+    it = (j.get('data') or {}).get('items') or []
+    x = it[0] if it else {}
+    return {'id': x.get('itemId') or 0, 'l': x.get('link') or '', 'a': x.get('addOnLink') or ''}
+
+
+def yes24_links(meta, links):
+    """책마다 예스24 링크를 한 번 찾아 두고, 애드온이 켜지면 일반 링크를 애드온 링크로 바꿔요.
+    애드온이 꺼져 있는 동안에는 하루 한 권만 물어봐서 켜졌는지 확인해요."""
+    if not KEY: return []
+    new = [l for l in links if (meta.get(l) or {}).get('isbn') and 'y24' not in meta[l]]
+    plain = [l for l in links if ((meta.get(l) or {}).get('y24') or {}).get('id') and not meta[l]['y24'].get('a')]
+    done, on = [], None
+
+    def look(l):
+        nonlocal on
+        y = yes24_item(meta[l]['isbn']); meta[l]['y24'] = y; done.append(l)
+        if y['id']: on = bool(y['a'])
+    try:
+        for l in new: look(l)
+        if plain and on is None: look(plain.pop(0))
+        if on:
+            for l in plain: look(l)
+    except Exception as e:
+        print('예스24 링크 찾기를 멈춥니다 (다음 실행 때 이어서):', e)
+    return done
+
+
 def main():
     import art, build_site
     site = json.load(open(P('data', 'site.json'))); meta = json.load(open(P('data', 'meta.json')))
@@ -153,6 +190,9 @@ def main():
                 j = api(action='book', url=l)
                 meta[l] = {k: j.get(k) for k in ('publisher', 'publishedDate', 'pages', 'author', 'isbn', 'cover')}
             except Exception as e: print('책 정보 실패', l, e)
+    meta0 = json.dumps(meta, sort_keys=True)
+    y24 = yes24_links(meta, links)
+    if y24: print(f'예스24 링크 {len(y24)}권 확인 (애드온 링크 {sum(1 for l in links if ((meta.get(l) or {}).get("y24") or {}).get("a"))}권)')
     B, R = build(d, x, meta)
     blob = json.dumps([B, R], ensure_ascii=False)
     for n in NAMES: assert n not in blob, '이름이 섞여 있어 멈춥니다'
@@ -182,10 +222,11 @@ def main():
     as_of = d['meta']['generatedAt'][:10]
     out = {'B': B, 'R': R, 'asOf': as_of, 'C': sorted(C), 'S': S, 'K': K}
     changed = json.dumps({k: out[k] for k in ('B', 'R', 'C', 'S')}, sort_keys=True) != json.dumps({k: site[k] for k in ('B', 'R', 'C', 'S')}, sort_keys=True)
+    if json.dumps(meta, sort_keys=True) != meta0 or changed:
+        json.dump(meta, open(P('data', 'meta.json'), 'w'), ensure_ascii=False, indent=0)
     if not changed:
         print('시트에 바뀐 기록이 없어요.'); return
     json.dump(out, open(P('data', 'site.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    json.dump(meta, open(P('data', 'meta.json'), 'w'), ensure_ascii=False, indent=0)
     build_site.main()
     print('반영:', ', '.join(new) or '기록 수정')
 
