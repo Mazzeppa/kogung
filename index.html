@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>고궁독서</title>
-<meta name="claude:search" content="고궁독서 독서모임의 공개 홈페이지. 2012년부터 함께 읽은 책을 기수별로 정리하고, 모임마다 나눈 이야기와 멤버 한줄평, 책 표지와 책 정보를 찾아볼 수 있다. 흰 바탕의 깔끔한 화면에 지난 모임의 표지와 유튜브·인스타그램 링크가 있고, 실제 책등 이미지로 채운 15년의 책장이 가로로 펼쳐진다. 북클럽 아카이브, 독서 기록장, 독서모임 홈페이지.">
+<meta name="claude:search" content="고궁독서 독서모임의 공개 홈페이지. 2012년부터 함께 읽은 책을 기수별로 정리하고, 모임마다 나눈 이야기와 멤버 한줄평, 책 표지와 책 정보를 찾아볼 수 있다. 흰 바탕의 깔끔한 화면에 지난 모임의 표지와 유튜브·인스타그램 링크가 있고, 실제 책등 이미지로 채운 15년의 책장이 여러 단으로 꽂혀 있다. 북클럽 아카이브, 독서 기록장, 독서모임 홈페이지.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#111,#f2f2f0);--soft:light-dark(#6b6b70,#a1a1a7);--line:light-dark(#ebebe9,#26262b);--panel:light-dark(#f5f5f3,#18181b);--acc:light-dark(#f2511b,#ff7b4f);--board:light-dark(#dcd8d1,#2e2e33);--f:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif}
@@ -104,30 +104,25 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 </div></header>
 
 <style>
-.band{background:var(--panel);padding:30px 0 22px}
-.bhead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.band{background:var(--panel);padding:clamp(32px,4vw,48px) 0 clamp(16px,2vw,24px)}
 .bhead h2{font-size:20px;letter-spacing:-.03em}
-.bhead p{margin:2px 0 0;font-size:14px;color:var(--soft)}
-.arrows{display:flex;gap:8px;flex:none}
-.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1}
-.arrows button:hover{background:var(--ink);color:var(--bg)}
-.shelf{--H:210px;display:flex;align-items:flex-end;gap:24px;overflow-x:auto;padding:22px clamp(16px,4vw,40px) 8px;scrollbar-width:thin}
-.yr{flex:none;display:flex;flex-direction:column;gap:8px}
-.row{display:flex;align-items:flex-end;gap:2px;height:var(--H);padding:0 6px;border-bottom:7px solid var(--board)}
-.yr>span{padding-left:6px;font-size:13px;font-weight:600;color:var(--soft)}
-.sp{flex:none;display:block;height:calc(var(--H)*var(--ht)/100);width:calc(var(--H)*var(--ht)/100*var(--r));border:0;padding:0;background:var(--c,#999);border-radius:2px 2px 0 0;box-shadow:inset -1px 0 0 #00000024;cursor:pointer;transition:transform .2s}
-.sp:hover{transform:translateY(-10px)}
+.bhead p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.shelf{--H:140px;--L:calc(var(--H) + 30px);display:flex;flex-wrap:wrap;align-items:flex-start;margin-top:24px;background:repeating-linear-gradient(to bottom,transparent 0 var(--H),var(--board) var(--H) calc(var(--H) + 7px),transparent calc(var(--H) + 7px) var(--L))}
+.sp,.yt{flex:none;margin:0 2px calc(var(--L) - var(--H)) 0}
+.sp{display:block;height:calc(var(--H)*var(--ht)/100);margin-top:calc(var(--H)*(100 - var(--ht))/100);width:calc(var(--H)*var(--ht)/100*var(--r));border:0;padding:0;background:var(--c,#999);border-radius:2px 2px 0 0;box-shadow:inset -1px 0 0 #00000024;cursor:pointer;transition:transform .2s}
+.sp:hover{transform:translateY(-8px)}
 .sp img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.sp.tx{width:28px;padding:10px 0;color:var(--t);writing-mode:vertical-rl;font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.sp.tx{width:26px;padding:8px 0;color:var(--t);writing-mode:vertical-rl;font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .sp.dash{background:transparent;color:var(--soft);border:1.5px dashed var(--c);border-bottom:0;box-shadow:none}
-@media(max-width:600px){.shelf{--H:150px;gap:18px}.sp.tx{width:22px;line-height:22px}}
+.yt{display:flex;align-items:center;justify-content:center;width:26px;height:calc(var(--H)*.56);margin-top:calc(var(--H)*.44);margin-left:12px;border-radius:5px 5px 0 0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);font-size:13px;font-weight:700;writing-mode:vertical-rl;letter-spacing:.03em}
+.yt:first-child{margin-left:0}
+@media(max-width:600px){.shelf{--H:104px;--L:calc(var(--H) + 24px)}.sp.tx{width:18px;line-height:18px;padding:6px 0}.yt{width:20px;margin-left:8px}}
 </style>
 <div class="band">
-  <div class="wrap bhead">
-    <div><h2>15년의 책장</h2><p>옆으로 넘겨 보세요. 책등을 누르면 그 모임의 기록이 열려요.</p></div>
-    <div class="arrows"><button id="sl" type="button" aria-label="앞의 책들">←</button><button id="sr" type="button" aria-label="뒤의 책들">→</button></div>
+  <div class="wrap">
+    <div class="bhead"><h2>15년의 책장</h2><p>2012년부터 함께 읽은 책을 해마다 꽂아 두었어요. 책등을 누르면 그 모임의 기록이 열려요.</p></div>
+    <div class="shelf" id="shelf" aria-label="해마다 읽은 책을 꽂은 책장"></div>
   </div>
-  <div class="shelf" id="shelf" tabindex="0" aria-label="해마다 읽은 책을 꽂은 책장"></div>
 </div>
 
 <main>
@@ -416,12 +411,7 @@ const spine=b=>{const ht=86+hash(b.title)%15,g=grp(b.genre);
   return `<button class="sp tx${isTopic(b)?' dash':''}" type="button" tabindex="-1" data-no="${b.no}" title="${esc(b.title)}" style="--ht:${ht};--c:${g[1]};--t:${g[2]}">${esc(b.title.replace(/^.+? 읽기 · /,''))}</button>`};
 const years=new Map();let yr='2012';
 for(const b of read){if(b.date)yr=b.date.slice(0,4);if(!years.has(yr))years.set(yr,[]);years.get(yr).push(b)}
-shelf.innerHTML=[...years].map(([y,bs])=>`<div class="yr"><div class="row">${bs.map(spine).join('')}</div><span>${y}</span></div>`).join('');
-requestAnimationFrame(()=>{shelf.scrollLeft=shelf.scrollWidth});
-const nudge=k=>shelf.scrollBy({left:k*shelf.clientWidth*.8,behavior:'smooth'});
-$('sl').addEventListener('click',()=>nudge(-1));
-$('sr').addEventListener('click',()=>nudge(1));
-shelf.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();nudge(-1)}if(e.key==='ArrowRight'){e.preventDefault();nudge(1)}});
+shelf.innerHTML=[...years].map(([y,bs])=>`<span class="yt" aria-hidden="true">${y}</span>${bs.map(spine).join('')}`).join('');
 
 /* 지금 읽는 책 */
 $('lineup').innerHTML=B.filter(b=>b.season===S).sort((a,b)=>a.no-b.no).map(b=>{
