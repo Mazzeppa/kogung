@@ -429,6 +429,9 @@ button:hover>.cv{transform:translateY(-4px)}
 .qt2,.qs li{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.5}
 .qs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .qs li{padding:12px 16px;border-radius:12px;background:var(--panel)}
+.ln{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ln li{padding:2px 0 2px 16px;border-left:3px solid var(--acc);line-height:1.65}
+.ln small{display:block;margin-top:4px;font-size:13px;color:var(--soft)}
 .more{display:inline-block;margin-top:10px;color:var(--acc);font-weight:600}
 .also{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .also button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-size:14px}
@@ -464,6 +467,7 @@ const VIDEO=__VIDEO__;
 const chap=x=>x[2]&&x[2].length?`<div class="ych" aria-label="이야기별로 듣기">${x[2].map(([t,l])=>`<button type="button" data-yt-at="${t}" data-yt-id="${x[1]}"><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>${esc(l)}</button>`).join('')}</div>`:'';
 const player=no=>{const v=VIDEO[no];return `${v.length>1?`<div class="ytt" role="tablist" aria-label="팟캐스트 고르기">${v.map((x,i)=>`<button type="button" role="tab" data-yv="${x[1]}" aria-selected="${i?'false':'true'}">${esc(x[0])}</button>`).join('')}</div>`:''}<div class="ytf"><iframe src="https://www.youtube.com/embed/${v[0][1]}?rel=0" title="고궁독서 독서모임 팟캐스트 ${esc((byNo.get(no)||{}).title||'')}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${chap(v[0])}<p class="ytl"><a class="ywatch" href="https://www.youtube.com/watch?v=${v[0][1]}" target="_blank" rel="noopener">유튜브에서 보기</a> · <a href="https://www.youtube.com/@kogung.reading?sub_confirmation=1" target="_blank" rel="noopener">채널 구독하기</a></p>`};
 const STORY=__STORY__;
+const LINES=__LINES__;
 
 const TOPIC=__TOPIC__;
 const $=id=>document.getElementById(id);
@@ -536,7 +540,7 @@ const top=[...ac].filter(a=>a[1]>=3).sort((a,b)=>b[1]-a[1]);
 const twice=[...new Set(read.map(b=>b.title))].filter(t=>read.filter(b=>b.title===t).length>1);
 $('facts').innerHTML=`<p><b>세 번 이상 읽은 작가</b>${top.map(([a,k])=>`<button data-q="${esc(a)}">${esc(a)}</button> ${k}번`).join(' · ')}</p><p><b>두 번 펼친 책</b>${twice.map(t=>`<button data-q="${esc(t)}">『${esc(t)}』</button>`).join(' ')}</p>`;
 const way=s=>{const c={};B.filter(b=>b.season===s&&!b.extra).forEach(b=>{const t=b.theme.split(' · ')[0].replace(/ \(\d+권\)/,'').replace(/ & .+$/,'');if(t)c[t]=(c[t]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];const WN={'주제별 읽기':'주제 읽기','회차 도서 미리 정하기':'한 해 치 미리 정하기','영화가 된 원작들':'영화가 된 원작'};return t&&t[1]>1?(WN[t[0]]||t[0]):''};
-const badges=b=>(STORY[b.no]?'<em class="s">나눈 이야기</em>':'')+(VIDEO[b.no]?'<em class="s">팟캐스트</em>':'')+(TOPIC[b.no]&&TOPIC[b.no].books?`<em>가져온 책 ${TOPIC[b.no].books.length}</em>`:'')+(R[b.no]?`<em>한줄평 ${R[b.no].length}</em>`:'')+(b.sum?'<em>총평</em>':'')+(b.extra?'<em>번외</em>':'');
+const badges=b=>(STORY[b.no]?'<em class="s">나눈 이야기</em>':'')+(VIDEO[b.no]?'<em class="s">팟캐스트</em>':'')+(TOPIC[b.no]&&TOPIC[b.no].books?`<em>가져온 책 ${TOPIC[b.no].books.length}</em>`:'')+(R[b.no]?`<em>한줄평 ${R[b.no].length}</em>`:'')+(LINES[b.no]?`<em>문장 ${LINES[b.no].length}</em>`:'')+(b.sum?'<em>총평</em>':'')+(b.extra?'<em>번외</em>':'');
 const row=b=>`<li><button class="rw" data-no="${b.no}">${cover(b,1)}<span class="rd">${b.date?ymd(b.date):done(b)?'날짜 미기록':'읽을 예정'}</span><span class="rt"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}</span><span class="rg"><i style="--c:${grp(b.genre)[1]}"></i>${esc(b.genre||'주제·기타')}</span><span class="rb">${badges(b)}</span></button></li>`;
 const ym=d=>d.slice(0,7).replace('-','.');
 function list(){
@@ -566,7 +570,7 @@ function show(no){
   const au=b.author?b.author.split(', '):[];
   const same=au.length?B.filter(x=>x!==b&&x.title&&x.author&&x.author.split(', ').some(a=>au.includes(a))):[];
   const f=[['모임',b.date?long(b.date):done(b)?'날짜 기록 없음':'읽을 예정'],['바퀴',`${b.season}번째${b.extra?' · 번외':''}`],['장소',b.place],['참석',b.att?b.att+'명':''],['분야',b.genre],['출판사',b.pub?b.pub+(b.year?` · ${b.year}년 판`:''):'']].filter(x=>x[1]);
-  const has=STORY[no]||VIDEO[no]||b.sum||R[no]||(TOPIC[no]&&TOPIC[no].books);
+  const has=STORY[no]||VIDEO[no]||b.sum||R[no]||LINES[no]||(TOPIC[no]&&TOPIC[no].books);
   const T=TOPIC[no];
   pn.innerHTML=`<button class="x" id="x" type="button" aria-label="닫기">×</button>
   <div class="dh">${cover(b)}<div>${b.theme?`<p class="kick">${esc(b.theme)}</p>`:''}<h2 id="dt">${esc(b.title)}</h2>${b.author?`<p class="da">${esc(b.author)}</p>`:''}</div></div>
@@ -575,6 +579,7 @@ function show(no){
   ${T?`<div class="dsec">${T.books?`<h3>이날 가져온 책</h3><p>${esc(T.q)}</p><ul class="tbooks">${T.books.map(t=>`<li>『${esc(t)}』</li>`).join('')}</ul>`:''}<p class="tnote">${esc(T.note)}</p></div>`:''}
   ${b.sum?`<div class="dsec"><h3>모임 총평</h3><p class="qt2">“${esc(b.sum)}”</p></div>`:''}
   ${R[no]?`<div class="dsec"><h3>멤버 한줄평</h3><ul class="qs">${R[no].map(t=>`<li>“${esc(t)}”</li>`).join('')}</ul></div>`:''}
+  ${LINES[no]?`<div class="dsec"><h3>간직하고 싶은 문장</h3><ul class="ln">${LINES[no].map(([t,s])=>`<li>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</li>`).join('')}</ul></div>`:''}
   ${VIDEO[no]?`<div class="dsec"><h3>독서모임 팟캐스트</h3><div class="ytp">${player(no)}</div></div>`:''}
   ${has?'':`<p class="empty">${done(b)?'이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요.':'아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요.'}</p>`}
   ${same.length?`<div class="dsec"><h3>${au.length>1?'같은 작가':esc(au[0])}의 다른 모임</h3><ul class="also">${same.map(x=>`<li><button data-no="${x.no}">『${esc(x.title)}』<span>${x.date?x.date.slice(0,4):''}</span></button></li>`).join('')}</ul></div>`:''}
