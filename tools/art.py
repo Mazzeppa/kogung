@@ -236,7 +236,7 @@ def og_image(b, cover_path, out_path, genre_color=('#9a9aa1', '#fff')):
     im.paste(cv, (x0, y0))
     tx = x0 + cw + 72; tw = W - tx - 80
     title = re.sub(r'^.+? 읽기 · ', '', b[2]); kind = re.match(r'^(.+? 읽기) · ', b[2])
-    kick = ' · '.join(x for x in [f'{b[5]}기', b[1].replace('-', '.') if b[1] else '읽을 예정', kind.group(1) if kind else ''] if x)
+    kick = ' · '.join(x for x in [f'{b[5]}번째 바퀴', b[1].replace('-', '.') if b[1] else '읽을 예정', kind.group(1) if kind else ''] if x)
     for size in (76, 68, 60, 52, 46):
         lines = wrap(f'『{title}』' if not kind else title, B_(size), tw, 3)
         if lines: break

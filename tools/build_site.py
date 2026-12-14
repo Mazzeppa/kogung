@@ -82,7 +82,7 @@ def book_page(b, d, c, season_of, done):
     no = b[0]; title = b[2]; short = re.sub(r'^.+? 읽기 · ', '', title); topic = short != title
     R = d['R'].get(str(no)) or []; story = c['STORY'].get(str(no)); video = c['VIDEO'].get(str(no)); T = c['TOPIC'].get(str(no))
     when = long(b[1]) if b[1] else ('날짜 기록 없음' if done(b) else '읽을 예정')
-    seas = f'{b[5]}기' + (' 번외' if b[6] else '')
+    seas = f'{b[5]}번째 바퀴' + (' 번외' if b[6] else '')
     if done(b):
         desc = f"{when}, 고궁독서 {seas} 모임에서 함께 읽은 " + (f"{b[3]}의 『{short}』." if b[3] and not topic else f"『{short}』." if not topic else f"주제 ‘{short}’.")
     else:
@@ -90,7 +90,7 @@ def book_page(b, d, c, season_of, done):
     if story: desc += ' ' + story
     elif R: desc += f" 멤버 한줄평: “{R[0]}”"
     desc = desc if len(desc) <= 150 else desc[:148] + '…'
-    f = [('모임', when), ('기수', seas), ('분야', b[4]), ('출판사', (b[11] + (f' · {b[12]}년 판' if b[12] else '')) if b[11] else '')]
+    f = [('모임', when), ('바퀴', f'{b[5]}번째' + (' · 번외' if b[6] else '')), ('분야', b[4]), ('출판사', (b[11] + (f' · {b[12]}년 판' if b[12] else '')) if b[11] else '')]
     mates = [x for x in d['B'] if x[2] and x[0] != no and x[5] == b[5] and bool(x[6]) == bool(b[6])]
     secs = []
     if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p><p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p></section>')
@@ -166,7 +166,7 @@ def main():
         os.makedirs(P('b', str(no)), exist_ok=True)
         open(P('b', str(no), 'index.html'), 'w').write(book_page(b, d, c, season, done))
         cov = P('covers', f'{no}.jpg') if no in d['C'] else None
-        key = hashlib.sha1(json.dumps([b[1], b[2], b[3], b[5], 2] + ([hashlib.sha1(open(cov, 'rb').read()).hexdigest()] if cov else [])).encode()).hexdigest()
+        key = hashlib.sha1(json.dumps([b[1], b[2], b[3], b[5], 3] + ([hashlib.sha1(open(cov, 'rb').read()).hexdigest()] if cov else [])).encode()).hexdigest()
         if H.get(str(no)) != key or not os.path.exists(P('og', f'{no}.jpg')):
             art.og_image(b, cov, P('og', f'{no}.jpg')); H[str(no)] = key; made += 1
     for k in list(H):
