@@ -568,7 +568,6 @@ function show(no){
   const f=[['모임',b.date?long(b.date):done(b)?'날짜 기록 없음':'읽을 예정'],['바퀴',`${b.season}번째${b.extra?' · 번외':''}`],['장소',b.place],['참석',b.att?b.att+'명':''],['분야',b.genre],['출판사',b.pub?b.pub+(b.year?` · ${b.year}년 판`:''):'']].filter(x=>x[1]);
   const has=STORY[no]||VIDEO[no]||b.sum||R[no]||(TOPIC[no]&&TOPIC[no].books);
   const T=TOPIC[no];
-  const mates=B.filter(x=>x!==b&&x.title&&x.season===b.season&&!x.extra===!b.extra&&!same.includes(x)).sort((a,c)=>a.no-c.no);
   pn.innerHTML=`<button class="x" id="x" type="button" aria-label="닫기">×</button>
   <div class="dh">${cover(b)}<div>${b.theme?`<p class="kick">${esc(b.theme)}</p>`:''}<h2 id="dt">${esc(b.title)}</h2>${b.author?`<p class="da">${esc(b.author)}</p>`:''}</div></div>
   <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -579,7 +578,6 @@ function show(no){
   ${VIDEO[no]?`<div class="dsec"><h3>독서모임 팟캐스트</h3><div class="ytp">${player(no)}</div></div>`:''}
   ${has?'':`<p class="empty">${done(b)?'이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요.':'아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요.'}</p>`}
   ${same.length?`<div class="dsec"><h3>${au.length>1?'같은 작가':esc(au[0])}의 다른 모임</h3><ul class="also">${same.map(x=>`<li><button data-no="${x.no}">『${esc(x.title)}』<span>${x.date?x.date.slice(0,4):''}</span></button></li>`).join('')}</ul></div>`:''}
-  ${mates.length?`<div class="dsec"><h3>${b.season}번째 바퀴에 함께 읽은 책</h3><ul class="also">${mates.map(x=>`<li><button data-no="${x.no}">『${esc(x.title.replace(/^.+? 읽기 · /,''))}』</button></li>`).join('')}</ul></div>`:''}
   <div class="acts">${b.url?`<a class="kb" href="${esc(b.url)}" target="_blank" rel="noopener">교보문고에서 책 소개 보기</a>`:''}<button class="shr" type="button" data-share="${no}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>이 책 공유하기</button></div>
   <nav class="dn" aria-label="다른 모임">${pv?`<button data-no="${pv.no}">← ${esc(pv.title)}</button>`:'<span></span>'}${nx?`<button data-no="${nx.no}">${esc(nx.title)} →</button>`:''}</nav>`;
   ov.hidden=false;document.body.classList.add('lock');pn.scrollTop=0;$('x').focus();

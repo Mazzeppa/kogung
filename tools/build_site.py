@@ -91,7 +91,6 @@ def book_page(b, d, c, season_of, done):
     elif R: desc += f" 멤버 한줄평: “{R[0]}”"
     desc = desc if len(desc) <= 150 else desc[:148] + '…'
     f = [('모임', when), ('바퀴', f'{b[5]}번째' + (' · 번외' if b[6] else '')), ('분야', b[4]), ('출판사', (b[11] + (f' · {b[12]}년 판' if b[12] else '')) if b[11] else '')]
-    mates = [x for x in d['B'] if x[2] and x[0] != no and x[5] == b[5] and bool(x[6]) == bool(b[6])]
     secs = []
     if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p><p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p></section>')
     if video:
@@ -109,7 +108,6 @@ def book_page(b, d, c, season_of, done):
     if R: secs.append('<section><h2>멤버 한줄평</h2><ul class="q">' + ''.join(f'<li>“{esc(r)}”</li>' for r in R) + '</ul></section>')
     if not (story or video or b[8] or R or (T and T.get('books'))):
         secs.append(f'<p class="muted">{"이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요." if done(b) else "아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요."}</p>')
-    if mates: secs.append(f'<section><h2>{seas}에 함께 읽은 책</h2><ul class="ch">' + ''.join(f'<li><a href="/b/{x[0]}/">『{esc(re.sub(r"^.+? 읽기 · ", "", x[2]))}』</a></li>' for x in mates) + '</ul></section>')
     ld = {'@context': 'https://schema.org', '@type': 'Book', 'name': short, 'url': f'{SITE}/b/{no}/'}
     if b[3] and not topic: ld['author'] = [{'@type': 'Person', 'name': a} for a in b[3].split(', ')]
     if b[11]: ld['publisher'] = {'@type': 'Organization', 'name': b[11]}
