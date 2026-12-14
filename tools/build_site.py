@@ -93,7 +93,7 @@ ul.ln{list-style:none;margin:0;padding:0;display:grid;gap:14px}ul.ln li{padding:
 .muted{color:var(--soft)}.note{font-size:14px;color:var(--soft)}
 .v{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 60px}.acts a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line)}.acts a.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.acts a.y24b{background:#fff;color:#111;border-color:#d9d9dc}.y24b img{display:block;height:15px;width:auto;margin-right:1px}
+.acts a.y24b{background:#eef6ff;color:#111;border:2px solid #0080ff;font-weight:700;box-shadow:0 8px 20px -10px #0080ffb3}.y24b img{display:block;height:17px;width:auto;margin-right:1px}
 .adf{margin:16px 0 0;font-size:11.5px;line-height:1.6;opacity:.85}
 footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer a{margin-right:14px}
 @media(max-width:560px){.hero{grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:28px}}"""
@@ -169,7 +169,7 @@ def book_page(b, d, c, season_of, done):
 <div class="hero">{f'<img src="{img}" alt="『{esc(short)}』 표지" width="240">' if img else '<span></span>'}<div>{f'<p class="kick">{esc(b[7])}</p>' if b[7] else ''}<h1>{esc(title)}</h1>{f'<p class="au">{esc(b[3])}</p>' if b[3] else ''}</div></div>
 <dl>{''.join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in f if v)}</dl>
 {''.join(secs)}
-<div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<a class="y24b" href="{esc(yu)}" target="_blank" rel="{"sponsored noopener" if ya else "noopener"}" aria-label="예스24에서 보기"><img src="/yes24.svg" alt="" width="42" height="15">에서 보기</a>' if yu else ''}</div>
+<div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<a class="y24b" href="{esc(yu)}" target="_blank" rel="{"sponsored noopener" if ya else "noopener"}" aria-label="예스24에서 보기"><img src="/yes24.svg" alt="" width="48" height="17">에서 보기</a>' if yu else ''}</div>
 </main>
 <footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임</p><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">Instagram</a>{f'<p class="adf">{AD}</p>' if ya else ''}</div></footer>
 </body>
