@@ -123,6 +123,26 @@ def build(d, x, meta):
     return B, R
 
 
+def sheet_lines():
+    """시트 '간직하고 싶은 문장' 탭 → {no: [[문장, 쪽]]}.
+    Apps Script가 action=lines로 {"lines": [{no, text, page, who}, ...]}를 내보낼 때만 써요.
+    스크립트에 아직 없거나, 탭이 없거나 비어 있으면 None을 돌려줘 content.json의 LINES를 그대로 둬요.
+    홈페이지에는 그 책에 실린 문장만 싣고(누구의 말이 비었거나 '(책'이 들어 있을 때), 쪽수만 붙여요."""
+    try:
+        j = api(action='lines')
+    except Exception as e:
+        print('간직하고 싶은 문장을 읽지 못했어요 (홈페이지는 그대로):', e); return None
+    rows = j.get('lines') if isinstance(j, dict) else None
+    if not rows: return None
+    out = {}
+    for r in rows:
+        who, t = str(r.get('who') or '').strip(), text(r.get('text') or '')
+        if not t or not str(r.get('no') or '').strip().isdigit(): continue
+        if who and '(책' not in who: continue
+        out.setdefault(str(int(r['no'])), []).append([t, str(r.get('page') or '').strip()])
+    return out or None
+
+
 def save_cover(url, no):
     im = Image.open(io.BytesIO(get(url))).convert('RGB')
     im = im.resize((240, round(im.height * 240 / im.width)), Image.LANCZOS)
@@ -224,9 +244,16 @@ def main():
     changed = json.dumps({k: out[k] for k in ('B', 'R', 'C', 'S')}, sort_keys=True) != json.dumps({k: site[k] for k in ('B', 'R', 'C', 'S')}, sort_keys=True)
     if json.dumps(meta, sort_keys=True) != meta0 or changed:
         json.dump(meta, open(P('data', 'meta.json'), 'w'), ensure_ascii=False, indent=0)
-    if not changed:
+    L = sheet_lines()
+    content = json.load(open(P('data', 'content.json')))
+    lines_changed = L is not None and L != content.get('LINES')
+    if lines_changed:
+        content['LINES'] = L
+        json.dump(content, open(P('data', 'content.json'), 'w'), ensure_ascii=False, indent=1)
+        new.append(f'간직하고 싶은 문장 {sum(len(v) for v in L.values())}개')
+    if not changed and not lines_changed:
         print('시트에 바뀐 기록이 없어요.'); return
-    json.dump(out, open(P('data', 'site.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    if changed: json.dump(out, open(P('data', 'site.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     build_site.main()
     print('반영:', ', '.join(new) or '기록 수정')
 
