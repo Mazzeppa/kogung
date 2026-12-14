@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kogung.com/sitemap.xml

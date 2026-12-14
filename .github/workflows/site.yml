@@ -1,0 +1,51 @@
+# 고궁독서 홈페이지: 매일 새벽 시트 기록을 반영하고, main에 올라온 내용을 GitHub Pages로 배포해요.
+name: site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 19 * * *'   # 매일 04:23 (한국 시간)
+  workflow_dispatch:         # Actions 탭에서 'Run workflow'로 바로 반영
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: github.event_name != 'push'
+        with:
+          python-version: '3.12'
+      - name: 시트 기록 반영
+        if: github.event_name != 'push'
+        env:
+          KOGUNG_CONFIG: ${{ secrets.KOGUNG_CONFIG }}
+        run: |
+          pip install --quiet pillow
+          npm pack pretendard@1.3.9 --silent >/dev/null && tar xzf pretendard-1.3.9.tgz
+          FONT_DIR="$PWD/package/dist/public/static" python tools/update.py
+          rm -rf package pretendard-1.3.9.tgz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then git commit -m "시트 기록 반영 $(TZ=Asia/Seoul date +%F)" && git push; fi
+      - name: 배포할 파일 모으기
+        run: rsync -a --exclude .git --exclude .github --exclude tools --exclude data --exclude README.md --exclude _site --exclude _hash.json ./ _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
