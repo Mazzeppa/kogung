@@ -64,7 +64,7 @@ def build_index(d, c, read, season):
     t = open(P('tools', 'template.html')).read()
     extra = open(P('tools', 'head_extra.html')).read() if os.path.exists(P('tools', 'head_extra.html')) else ''
     data = {k: d[k] for k in ('B', 'R', 'asOf', 'C', 'S', 'K')}
-    out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY']))
+    out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY'])).replace('__LINES__', js(c.get('LINES', {})))
            .replace('__TOPIC__', js(c['TOPIC'])).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf'])))
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra + GA + '\n')
@@ -88,6 +88,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12p
 dt{font-size:13px;color:var(--soft)}dd{margin:2px 0 0;font-weight:600}
 section{margin:30px 0}h2{margin:0 0 10px;font-size:20px;letter-spacing:-.03em}
 ul.q{list-style:none;margin:0;padding:0;display:grid;gap:10px}ul.q li{padding:14px 16px;border-radius:14px;background:var(--panel)}
+ul.ln{list-style:none;margin:0;padding:0;display:grid;gap:14px}ul.ln li{padding:2px 0 2px 16px;border-left:3px solid var(--acc)}ul.ln small{display:block;margin-top:4px;font-size:13px;color:var(--soft)}
 .ch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ch a{display:inline-flex;min-height:40px;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px}
 .muted{color:var(--soft)}.note{font-size:14px;color:var(--soft)}
 .v{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -100,6 +101,7 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color
 def book_page(b, d, c, season_of, done):
     no = b[0]; title = b[2]; short = re.sub(r'^.+? 읽기 · ', '', title); topic = short != title
     R = d['R'].get(str(no)) or []; story = c['STORY'].get(str(no)); video = c['VIDEO'].get(str(no)); T = c['TOPIC'].get(str(no))
+    L = c.get('LINES', {}).get(str(no)) or []
     when = long(b[1]) if b[1] else ('날짜 기록 없음' if done(b) else '읽을 예정')
     seas = f'{b[5]}번째 바퀴' + (' 번외' if b[6] else '')
     if done(b):
@@ -126,7 +128,8 @@ def book_page(b, d, c, season_of, done):
         secs.append(f'<section>{"<h2>이날 가져온 책</h2>" if T.get("books") else ""}{body}<p class="note">{esc(T.get("note", ""))}</p></section>')
     if b[8]: secs.append(f'<section><h2>모임 총평</h2><p>“{esc(b[8])}”</p></section>')
     if R: secs.append('<section><h2>멤버 한줄평</h2><ul class="q">' + ''.join(f'<li>“{esc(r)}”</li>' for r in R) + '</ul></section>')
-    if not (story or video or b[8] or R or (T and T.get('books'))):
+    if L: secs.append('<section><h2>간직하고 싶은 문장</h2><ul class="ln">' + ''.join(f'<li>{esc(t)}' + (f'<small>{esc(s)}</small>' if s else '') + '</li>' for t, s in L) + '</ul></section>')
+    if not (story or video or b[8] or R or L or (T and T.get('books'))):
         secs.append(f'<p class="muted">{"이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요." if done(b) else "아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요."}</p>')
     ld = {'@context': 'https://schema.org', '@type': 'Book', 'name': short, 'url': f'{SITE}/b/{no}/'}
     if b[3] and not topic: ld['author'] = [{'@type': 'Person', 'name': a} for a in b[3].split(', ')]
