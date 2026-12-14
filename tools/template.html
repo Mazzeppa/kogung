@@ -215,9 +215,9 @@ button:hover>.cv{transform:translateY(-4px)}
 .cv.sm{padding:0;border-radius:2px;box-shadow:none}
 .cv.sm>span{display:none}
 .nowbuy:empty{display:none}.nowbuy{margin-top:24px}
-/* 예스24 버튼: 공식 CI 로고(검정·파랑)가 잘 보이도록 어느 배경에서나 흰 바탕 */
-a.y24b.y24b{display:inline-flex;align-items:center;gap:0;min-height:48px;padding:0 22px;background:#eef6ff;color:#111;border:2px solid #0080ff;font-weight:700;box-shadow:0 8px 20px -10px #0080ffb3;transition:transform .15s,box-shadow .15s}a.y24b.y24b:hover{background:#e2efff;transform:translateY(-1px);box-shadow:0 10px 24px -10px #0080ffcc}
-a.y24b.y24b img{display:block;width:auto;height:17px;max-width:none;aspect-ratio:auto;object-fit:contain;margin:0 1px 0 0;border-radius:0;box-shadow:none}a.y24b .pre{margin-right:6px}
+/* 예스24 버튼: 자리마다 보통 버튼 모양 그대로, 앞에 예스24 앱 아이콘 */
+a.y24b.y24b{display:inline-flex;align-items:center;gap:0;text-decoration:none;color:inherit}
+a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;aspect-ratio:auto;object-fit:contain;margin:0 8px 0 0;border-radius:6px;box-shadow:none}
 @media(max-width:860px){.now{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.lineup{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.slot p{font-size:13px}}
 </style>
@@ -487,7 +487,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const isTopic=b=>/ 읽기 · /.test(b.title);
 /* 예스24 링크: 애드온 링크일 때 수수료 안내는 책 기록 창과 페이지 맨 아래에 작게 적어요 */
 const AD='예스24 링크로 구매하시면 홈페이지 운영자가 구매 금액의 3%를 예스24로부터 수수료로 받아요.';
-const ybuy=(b,cls,pre)=>b&&b.y24?`<a class="${cls} y24b" href="${esc(b.y24)}" target="_blank" rel="${b.ad?'sponsored noopener':'noopener'}" aria-label="${pre||''}예스24에서 보기">${pre?`<span class="pre">${esc(pre.trim())}</span>`:''}<img src="yes24.svg" alt="" width="48" height="17">에서 보기</a>`:'';
+const ybuy=(b,cls,pre)=>b&&b.y24?`<a class="${cls} y24b" href="${esc(b.y24)}" target="_blank" rel="${b.ad?'sponsored noopener':'noopener'}"><img src="yes24-icon.png" alt="" width="22" height="22">${pre?esc(pre):''}예스24에서 보기</a>`:'';
 const cover=(b,sm)=>{if(C.has(b.no))return `<span class="cv img${sm?' sm':''}"><img src="covers/${b.no}.jpg" alt="" loading="lazy" decoding="async"></span>`;const g=grp(b.genre);return `<span class="cv${sm?' sm':''}" style="--c:${g[1]};--t:${g[2]}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></span>`};
 const read=B.filter(done).sort((a,b)=>a.no-b.no);
 
@@ -587,7 +587,7 @@ function show(no){
   ${VIDEO[no]?`<div class="dsec"><h3>독서모임 팟캐스트</h3><div class="ytp">${player(no)}</div></div>`:''}
   ${has?'':`<p class="empty">${done(b)?'이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요.':'아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요.'}</p>`}
   ${same.length?`<div class="dsec"><h3>${au.length>1?'같은 작가':esc(au[0])}의 다른 모임</h3><ul class="also">${same.map(x=>`<li><button data-no="${x.no}">『${esc(x.title)}』<span>${x.date?x.date.slice(0,4):''}</span></button></li>`).join('')}</ul></div>`:''}
-  <div class="acts">${ybuy(b,'kb')}<button class="shr" type="button" data-share="${no}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>이 책 공유하기</button></div>
+  <div class="acts">${ybuy(b,'shr')}<button class="shr" type="button" data-share="${no}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>이 책 공유하기</button></div>
   <nav class="dn" aria-label="다른 모임">${pv?`<button data-no="${pv.no}">← ${esc(pv.title)}</button>`:'<span></span>'}${nx?`<button data-no="${nx.no}">${esc(nx.title)} →</button>`:''}</nav>${b.ad&&b.y24?`<p class="adf">${AD}</p>`:''}`;
   ov.hidden=false;document.body.classList.add('lock');pn.scrollTop=0;$('x').focus();
 }
