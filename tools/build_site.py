@@ -14,6 +14,23 @@ def long(d):
     y, m, dd = d.split('-'); return f'{y}년 {int(m)}월 {int(dd)}일'
 
 
+ONES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉']
+TENS = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔']
+
+
+def ordinal_ko(n):
+    """21 -> '스물한', 20 -> '스무', 1 -> '첫' (뒤에 '번째'가 붙는 꼴)"""
+    if n == 1: return '첫'
+    if n == 20: return '스무'
+    return TENS[n // 10] + ONES[n % 10]
+
+
+def years_running(as_of):
+    """2012년 4월 첫 모임부터 몇 년차인지 (4월이 되면 한 해가 늘어요)"""
+    y, m = int(as_of[:4]), int(as_of[5:7])
+    return y - 2012 + (1 if m >= 4 else 0)
+
+
 def load():
     d = json.load(open(P('data', 'site.json'))); c = json.load(open(P('data', 'content.json')))
     return d, c
@@ -31,7 +48,8 @@ def build_index(d, c, read, season):
     extra = open(P('tools', 'head_extra.html')).read() if os.path.exists(P('tools', 'head_extra.html')) else ''
     data = {k: d[k] for k in ('B', 'R', 'asOf', 'C', 'S', 'K')}
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY']))
-           .replace('__TOPIC__', js(c['TOPIC'])).replace('__READ__', str(read)).replace('__SEASON__', str(season))
+           .replace('__TOPIC__', js(c['TOPIC'])).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
+           .replace('__YEARS__', str(years_running(d['asOf'])))
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra))
     assert '__' + 'DATA__' not in out
     open(P('index.html'), 'w').write(out)
