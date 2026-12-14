@@ -109,7 +109,8 @@ def book_page(b, d, c, season_of, done):
     desc = desc if len(desc) <= 150 else desc[:148] + '…'
     f = [('모임', when), ('바퀴', f'{b[5]}번째' + (' · 번외' if b[6] else '')), ('분야', b[4]), ('출판사', (b[11] + (f' · {b[12]}년 판' if b[12] else '')) if b[11] else '')]
     secs = []
-    if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p><p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p></section>')
+    talk = f'id="talk-{no}"' in open(P('tools', 'template.html')).read()
+    if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p>' + (f'<p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p>' if talk else '') + '</section>')
     if video:
         v = video[0][1]
         secs.append(f'<section><h2>독서모임 팟캐스트</h2><div class="v"><iframe src="https://www.youtube.com/embed/{v}?rel=0" title="고궁독서 독서모임 팟캐스트 {esc(short)}" loading="lazy" '
@@ -168,6 +169,117 @@ def book_page(b, d, c, season_of, done):
 """
 
 
+WAY_NAME = {'주제별 읽기': '주제 읽기', '회차 도서 미리 정하기': '한 해 치 미리 정하기', '영화가 된 원작들': '영화가 된 원작'}
+
+
+def season_way(B, sn):
+    c = {}
+    for b in B:
+        if b[5] == sn and not b[6] and b[7]:
+            t = re.sub(r' & .+$', '', re.sub(r' \(\d+권\)', '', b[7].split(' · ')[0]))
+            c[t] = c.get(t, 0) + 1
+    if not c: return ''
+    t, n = max(c.items(), key=lambda kv: kv[1])
+    return WAY_NAME.get(t, t) if n > 1 else ''
+
+
+def anniversary_page(d, c, read, season, done):
+    """/15/ — 15주년(2027년 4월 11일) 페이지. 숫자는 모두 시트 기록에서 계산해요."""
+    import collections
+    B = [b for b in d['B'] if b[2]]; R = [b for b in B if done(b)]; by = {b[0]: b for b in B}
+    short = lambda b: re.sub(r'^.+? 읽기 · ', '', b[2])
+    A = collections.defaultdict(list)
+    for b in R:
+        m = re.match(r'^작가 읽기 · (.+)$', b[2])
+        for a in ([m.group(1)] if m else (b[3] or '').split(', ')):
+            if a: A[a].append(b)
+    def works(bs):
+        out, seen = [], {}
+        for b in sorted(bs, key=lambda x: x[0]):
+            k = '작가 읽기' if b[2].startswith('작가 읽기 · ') else short(b)
+            if k in seen: seen[k][1] += 1; continue
+            seen[k] = [b, 1]; out.append(k)
+        return [f'<a href="/b/{seen[k][0][0]}/">' + (k if k == '작가 읽기' else f'『{esc(k)}』') + '</a>' + (' 두 번' if seen[k][1] == 2 else f' {seen[k][1]}번' if seen[k][1] > 2 else '') for k in out]
+    top = sorted([(a, bs) for a, bs in A.items() if len(bs) >= 3], key=lambda x: (-len(x[1]), x[1][0][0]))
+    T = collections.defaultdict(list)
+    for b in R:
+        if ' 읽기 · ' not in b[2]: T[(re.sub(r'\s|\(.*?\)', '', b[2]), b[3])].append(b)
+    again = [bs for bs in T.values() if len(bs) > 1]
+    genre = collections.Counter(b[4] for b in R if b[4]).most_common(1)[0]
+    outings = sum(1 for b in R if '나들이' in (b[7] or ''))
+    extra = sum(1 for b in R if b[6])
+    authors = len(A)
+    seasons = []
+    for sn in range(1, season + 1):
+        ds = sorted(b[1] for b in R if b[5] == sn and b[1])
+        w = season_way(B, sn)
+        if ds and w: seasons.append((sn, ds[0][:4], ds[-1][:4], w))
+    marks = [n for n in (1, 50, 100, 150, 200) if n in by and done(by[n])]
+    cov = lambda b, w=96: (f'<img src="/covers/{b[0]}.jpg" alt="" width="{w}" loading="lazy">' if b[0] in d['C'] else '<span class="nc"></span>')
+    first = [by[n] for n in range(1, 13) if n in by]
+    years = years_running(d['asOf'])
+    figs = [(str(read), '함께 읽은 책'), (str(season), '바퀴'), (str(authors), '만난 작가'), (f'{genre[1]}', f'권이 {genre[0]}'), (str(outings), '책 들고 떠난 나들이'), (str(extra), '번외 모임')]
+    sec = []
+    sec.append('<section><h2>숫자로 본 15년</h2><dl class="figs">' + ''.join(f'<div><dd>{v}</dd><dt>{k}</dt></div>' for v, k in figs) + '</dl></section>')
+    sec.append('<section><h2>이정표가 된 책</h2><ul class="marks">' + ''.join(
+        f'<li><a href="/b/{n}/">{cov(by[n])}<span class="o">{"첫" if n == 1 else str(n)} 번째 책</span><b>『{esc(short(by[n]))}』</b><span class="d">{by[n][1].replace("-", ".")}</span></a></li>' for n in marks) + '</ul></section>')
+    sec.append('<section><h2>가장 많이 읽은 작가</h2><ul class="auth">' + ''.join(
+        f'<li><b>{esc(a)}</b><span class="n">{len(bs)}번</span><span class="t">' + ', '.join(works(bs)) + '</span></li>' for a, bs in top) + '</ul></section>')
+    if again:
+        sec.append('<section><h2>몇 해 뒤 다시 읽은 책</h2><ul class="auth">' + ''.join(
+            f'<li><b>『{esc(short(bs[0]))}』</b><span class="t">' + ' → '.join(f'<a href="/b/{b[0]}/">{b[1][:4]}년</a>' for b in sorted(bs, key=lambda x: x[0])) + '</span></li>' for bs in sorted(again, key=lambda bs: min(b[0] for b in bs))) + '</ul></section>')
+    sec.append('<section><h2>바퀴마다 바꿔 온 책 고르는 방법</h2><ol class="ways">' + ''.join(
+        f'<li><span class="s">{sn}번째 바퀴</span><b>{esc(w)}</b><span class="d">{y1}{"" if y1 == y2 else "–" + y2}</span></li>' for sn, y1, y2, w in seasons) + '</ol></section>')
+    sec.append('<section><h2>고궁독서의 시작</h2><p>고궁독서는 상상마당 카페에서 옮겨 와 2012년 4월 11일 『나 건축가 안도 다다오』로 첫 모임을 열었어요. '
+               '반장과 총무를 두고, 모임 전날 밤이나 당일 카페 게시판에 책 이야기를 써 올린 뒤 만났어요. 첫해 열두 권에 남은 글만 서른아홉 편이에요.</p>'
+               '<ul class="shelf">' + ''.join(f'<li><a href="/b/{b[0]}/" title="『{esc(short(b))}』">{cov(b, 64)}</a></li>' for b in first) + '</ul></section>')
+    desc = f'2012년 4월 11일 첫 모임부터 {read}권까지. 고궁독서가 15년 동안 함께 읽은 책을 숫자와 이야기로 모았어요.'
+    css = CSS + """
+.hero15{padding:56px 0 30px}.hero15 .k{margin:0 0 10px;color:var(--acc);font-weight:700}.hero15 h1{font-size:clamp(34px,7vw,60px)}
+.hero15 p{margin:14px 0 0;font-size:17px;text-wrap:pretty}.dday{display:inline-flex;align-items:baseline;gap:8px;margin-top:20px;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700}
+.figs{grid-template-columns:repeat(3,minmax(0,1fr));border:0;padding:0}.figs div{padding:16px;border-radius:16px;background:var(--panel)}.figs dd{margin:0;font-size:34px;font-weight:800;letter-spacing:-.04em}.figs dt{font-size:14px}
+.marks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}.marks a{display:grid;gap:4px;text-decoration:none}.marks img{width:96px;border-radius:3px;box-shadow:0 8px 20px -12px #0009}.marks .o{font-size:13px;font-weight:700;color:var(--acc)}.marks .d{font-size:13px;color:var(--soft)}
+.auth{list-style:none;margin:0;padding:0;display:grid;gap:8px}.auth li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}.auth .n{color:var(--acc);font-weight:700}.auth .t{font-size:14px;color:var(--soft)}.auth .t a{color:inherit}
+.ways{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ways li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.ways .s,.ways .d{font-size:14px;color:var(--soft)}
+.shelf{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.shelf img{width:64px;border-radius:2px;display:block}
+@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.auth li{grid-template-columns:auto minmax(0,1fr)}.auth .t{grid-column:1/-1}.ways li{grid-template-columns:92px minmax(0,1fr)}.ways .d{grid-column:2}}"""
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고궁독서 15년 · 2012–2027</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/15/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="고궁독서">
+<meta property="og:title" content="고궁독서 15년">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/15/">
+<meta property="og:image" content="{SITE}/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2511b">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>{css}</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/">책장 전체 보기 →</a></div></header>
+<main class="w">
+<div class="hero15"><p class="k">2012.04.11 – 2027.04.11</p><h1>고궁독서 15년</h1>
+<p>2012년 4월 11일 『나 건축가 안도 다다오』로 시작한 고궁독서가 2027년 4월 11일에 15주년을 맞아요. 그동안 함께 읽은 {read}권을 숫자와 이야기로 모았어요.</p>
+<p class="dday" id="dday" hidden></p></div>
+{''.join(sec)}
+<div class="acts"><a class="p" href="/">책장 전체 보기</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">인스타그램</a><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">유튜브</a></div>
+</main>
+<footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임 · 기록 기준 {long(d['asOf'])}</p></div></footer>
+<script>(()=>{{const e=document.getElementById('dday'),t=new Date('2027-04-11T00:00:00+09:00'),n=Math.ceil((t-new Date())/864e5);e.textContent=n>0?`15주년까지 D-${{n}}`:n===0?'오늘, 15주년이에요':'15주년을 지나 함께 읽고 있어요';e.hidden=false}})();</script>
+</body>
+</html>
+"""
+
+
 def main():
     import art
     d, c = load(); season, done = facts(d)
@@ -193,7 +305,9 @@ def main():
     for f in os.listdir(P('og')):
         if f.endswith('.jpg') and f[:-4] not in keep: os.remove(P('og', f))
     json.dump(H, open(hpath, 'w'), indent=0, sort_keys=True)
-    urls = [f'{SITE}/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
+    os.makedirs(P('15'), exist_ok=True)
+    open(P('15', 'index.html'), 'w').write(anniversary_page(d, c, read, season, done))
+    urls = [f'{SITE}/', f'{SITE}/15/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
     open(P('sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                        + ''.join(f'<url><loc>{u}</loc><lastmod>{d["asOf"]}</lastmod></url>\n' for u in urls) + '</urlset>\n')
     open(P('robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')

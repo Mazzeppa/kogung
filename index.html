@@ -90,6 +90,13 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .about .txt p{max-width:56ch;margin:16px 0 0;font-size:17px;line-height:1.75;text-wrap:pretty}
 .about .txt .kick{margin:0 0 12px;text-wrap:balance}
 .about .txt p+p{margin-top:12px}
+.about .txt .go15{margin-top:14px;font-size:15px;font-weight:600}.go15 a{color:var(--acc);text-decoration:none}
+.ann[hidden],.ago[hidden]{display:none}
+.ann{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 20px;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none}
+.ago button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:inherit;text-align:left;font:inherit;cursor:pointer}
+.ago .cv{width:56px}.ago small{display:block;font-size:13px;font-weight:700;color:var(--acc)}.ago b{display:block;margin:2px 0;font-size:17px;letter-spacing:-.02em;line-height:1.35}
+.ago .q{display:block;font-size:14px;line-height:1.5;color:var(--soft)}.ago .d{display:block;margin-top:4px;font-size:12px;color:var(--soft)}
+@media(max-width:600px){.ago{grid-column:1/-1}.ago button{padding:14px;border-radius:18px}}
 .figs{display:flex;flex-wrap:wrap;gap:16px 48px;margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
 .figs div{display:flex;flex-direction:column-reverse}
 .figs dd{margin:0;font-size:clamp(32px,4vw,44px);font-weight:800;letter-spacing:-.04em;line-height:1}
@@ -110,12 +117,14 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 @media(max-width:600px){.about .txt p{font-size:16px;margin-top:12px}.figs{display:none}.snsl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.snsl>p{display:none}.sns{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px;border-radius:18px}.sns .i{width:30px;height:30px}.sns b{font-size:14px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sns .d,.sns .ar{display:none}}
 </style>
 <section id="about">
+  <div class="wrap"><a class="ann" id="ann" href="15/" hidden></a></div>
   <div class="wrap about">
     <div class="txt">
       <p class="kick">안녕하세요. 15년차 독서모임, 고궁독서입니다</p>
       <h1>책을 같이 읽고, 삶을 나눕니다.</h1>
       <p>한 달에 한 번쯤 모여 같은 책을 두고 이야기합니다.<br>호스트는 돌아가며 맡고, 가끔은 책을 들고 나들이를 떠나기도 합니다.</p>
       <p>그동안 204권이 책장에 쌓였고, 지금은 스물한 번째 바퀴를 돌고 있습니다.<br>독서모임 팟캐스트는 유튜브에서 들을 수 있고, 인스타그램에는 함께 읽은 책과 모임 소식을 남기고 있습니다.</p>
+      <p class="go15"><a href="15/">고궁독서 15년, 숫자로 보기 →</a></p>
       <dl class="figs">
         <div><dt>함께 읽은 책</dt><dd>204</dd></div>
         <div><dt>바퀴</dt><dd>21</dd></div>
@@ -126,6 +135,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
       <p>고궁독서를 만나는 곳</p>
       <a class="sns y" href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg><span><small>YouTube</small><b>독서모임 팟캐스트</b><span class="d">모임에서 나눈 대화를 정리해 들려드려요 · @kogung.reading</span></span><span class="ar" aria-hidden="true">→</span></a>
       <a class="sns g" href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg><span><small>Instagram</small><b>@reading.in.gogung</b><span class="d">함께 읽은 책과 모임 소식을 전해요</span></span><span class="ar" aria-hidden="true">→</span></a>
+      <div class="ago" id="ago" hidden></div>
     </div>
   </div>
 </section>
@@ -364,6 +374,8 @@ button:hover>.cv{transform:translateY(-4px)}
 .ss h3 small{display:block;margin-top:8px;font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--soft)}
 @media(max-width:700px){.ss h3 small{display:inline;margin-left:4px}}
 .ss header p{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--soft)}
+.ss .way{display:inline-block;margin-top:12px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-size:13px;font-weight:700;font-style:normal;letter-spacing:-.01em}
+@media(max-width:700px){.ss .way{margin-top:0}}
 .ss ul{list-style:none;margin:0;padding:0}
 .rw{display:grid;grid-template-columns:40px 6.6em minmax(0,1fr) 8.4em minmax(0,auto);gap:14px;align-items:center;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:12px;background:none;text-align:left}
 .rw:hover{background:var(--panel)}
@@ -417,7 +429,7 @@ button:hover>.cv{transform:translateY(-4px)}
     <div>
       <p class="brand"><i></i>고궁독서</p>
       <p class="tag">2012년부터 같은 책을 읽고 이야기하는 독서모임</p>
-      <p class="ask2">고궁독서가 궁금하다면 <a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">인스타그램 DM</a>으로 편하게 물어봐 주세요.</p>
+      <p class="ask2"><a href="15/">고궁독서 15년 이야기</a> · 고궁독서가 궁금하다면 <a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">인스타그램 DM</a>으로 편하게 물어봐 주세요.</p>
       <div class="cta">
         <a class="btn solid" href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg>YouTube</a>
         <a class="btn" href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
@@ -455,7 +467,8 @@ button:hover>.cv{transform:translateY(-4px)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,10px);padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 .ytp{margin:22px 0 4px}.ytp:empty{display:none}.ytt{display:flex;gap:6px;margin-bottom:10px}.ytt button{min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:600;opacity:.7}.ytt button[aria-selected=true]{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .ytf{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.ytf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.ytl{margin:10px 0 0;font-size:14px;opacity:.8}.ytl a{color:inherit;text-underline-offset:3px}
+.ytl{margin:10px 0 0;font-size:14px;opacity:.8}
+.ych{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ych button{display:inline-flex;gap:6px;align-items:baseline;min-height:34px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:999px;background:none;color:inherit;font-size:13px}.ych b{font-variant-numeric:tabular-nums;opacity:.7}.ych button.on{background:color-mix(in srgb,currentColor 12%,transparent)}.ytl a{color:inherit;text-underline-offset:3px}
 .tbooks{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .tbooks li{padding:6px 12px;border-radius:999px;background:var(--panel);font-size:14px}
 .dsec .tnote{margin-top:12px;font-size:13px;color:var(--soft)}
@@ -475,8 +488,9 @@ const G=[['소설','#e0553a','#fff',['소설']],['에세이','#efb02d','#111',['
 const B=D.B.map(r=>({no:r[0],date:r[1],title:r[2],author:r[3],genre:r[4],season:r[5],extra:r[6],theme:r[7],sum:r[8],place:r[9],url:r[10],pub:r[11],year:r[12],att:r[13],y24:r[14]||'',ad:!!r[15]}));
 const R=D.R,C=new Set(D.C||[]),SP=D.S||{},K=D.K||{};
 const VIDEO={"203":[["하이라이트","fM3YKSQb4PU"],["전체","gjNAfhJKdq8"]]};
-const player=no=>{const v=VIDEO[no];return `${v.length>1?`<div class="ytt" role="tablist" aria-label="팟캐스트 고르기">${v.map((x,i)=>`<button type="button" role="tab" data-yv="${x[1]}" aria-selected="${i?'false':'true'}">${esc(x[0])}</button>`).join('')}</div>`:''}<div class="ytf"><iframe src="https://www.youtube.com/embed/${v[0][1]}?rel=0" title="고궁독서 독서모임 팟캐스트 ${esc((byNo.get(no)||{}).title||'')}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="ytl"><a class="ywatch" href="https://www.youtube.com/watch?v=${v[0][1]}" target="_blank" rel="noopener">유튜브에서 보기</a> · <a href="https://www.youtube.com/@kogung.reading?sub_confirmation=1" target="_blank" rel="noopener">채널 구독하기</a></p>`};
-const STORY={"203":"다섯 명이 읽고 별점은 3.5부터 5까지 갈렸어요. 반전을 거듭하는 짜임새에 감탄하면서도 동기가 허술하다는 아쉬움이 나왔고, 이야기는 각자의 열등감과 시기심으로 이어졌어요.","204":"판단 없이 들어 주는 일과 각자 곁에 둔 ‘유령’, 삶을 붙드는 ‘린치핀’에 대해 이야기했어요. 마지막엔 여섯 명이 이 책을 한 문장으로 남겼어요."};
+const chap=x=>x[2]&&x[2].length?`<div class="ych" aria-label="이야기별로 듣기">${x[2].map(([t,l])=>`<button type="button" data-yt-at="${t}" data-yt-id="${x[1]}"><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>${esc(l)}</button>`).join('')}</div>`:'';
+const player=no=>{const v=VIDEO[no];return `${v.length>1?`<div class="ytt" role="tablist" aria-label="팟캐스트 고르기">${v.map((x,i)=>`<button type="button" role="tab" data-yv="${x[1]}" aria-selected="${i?'false':'true'}">${esc(x[0])}</button>`).join('')}</div>`:''}<div class="ytf"><iframe src="https://www.youtube.com/embed/${v[0][1]}?rel=0" title="고궁독서 독서모임 팟캐스트 ${esc((byNo.get(no)||{}).title||'')}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${chap(v[0])}<p class="ytl"><a class="ywatch" href="https://www.youtube.com/watch?v=${v[0][1]}" target="_blank" rel="noopener">유튜브에서 보기</a> · <a href="https://www.youtube.com/@kogung.reading?sub_confirmation=1" target="_blank" rel="noopener">채널 구독하기</a></p>`};
+const STORY={"1":"첫 모임의 책을 추천한 멤버가 다시 읽고 남긴 글에는, 인공조명 없이 자연광만 들여 그림도 사람처럼 늙어 가게 두는 미술관 이야기와 빛의 교회를 꼭 직접 보고 싶다는 마음이 담겼어요. 책이 여러 사람의 손을 거쳐 읽혔다는 이야기, 부록처럼 본 영화 〈말하는 건축가〉 이야기가 댓글로 이어졌어요.","2":"여덟 편의 글이 올라왔어요. ‘최악의 태도는 무관심’이라는 구절에 찔렸다는 고백이 많았고, 감정이 앞서는 격분과 바꾸려는 분노는 다르다는 이야기, 촛불이나 거리 가요제처럼 비폭력으로 참여하는 방법, ‘네가 행복해야 남도 행복하게 해 줄 수 있다’는 문장으로 이어졌어요.","3":"자기계발서와 성공담에 대한 거부감이 먼저 나왔어요. 틀린 말은 없지만 감동이 아쉽다는 평 사이로, 성공해서 행복한 게 아니라 행복해서 성공한 사람이라는 반론, 일은 결국 사람 관계로 돌아간다는 대목에 공감한 글이 올라왔어요.","4":"광기의 천재가 아니라, 평생 자기 길을 의심하고 외로워하면서도 버틴 평범한 사람 고흐를 만났다는 글이 많았어요. 밝은 노란색과 담담한 자화상에 숨은 역설, 그리고 각자 곁에 있는 ‘예술가’를 떠올린 글도 올라왔어요.","5":"남은 글은 한 편이에요. 나와 다른 소수를 향한 연민의 눈빛이 실은 나를 위한 것은 아니었는지 묻고, 인권 앞에서는 다수와 소수를 가를 수 없다는 생각에 이르렀어요.","6":"국경 없이 떠도는 두 주인공을 따라, 떠나는 사람과 머무는 사람의 사랑, 우리가 그리워하는 고향과 소속감이 정말 있는 걸까 하는 물음이 나왔어요. 망설이다 놓친 기회와, 내가 무엇에 설레는지부터 들여다봐야 한다는 이야기도 이어졌어요.","7":"남은 글은 한 편이에요. 제후들의 업적보다 이름 없이 죽어 간 사람들에게 눈이 갔다는 이야기, ‘신이 그것을 바라신다’는 한마디가 도대체 누구를 위한 것이었는지 묻는 글이었어요.","8":"남은 글은 한 편이에요. 스스로 무신론자라고 믿었지만, 종교가 교육·미술·건축에서 쌓아 온 지혜는 신앙인만의 것으로 두기 아깝다는 저자의 말을 따라 종교를 다시 바라보게 됐다는 글이었어요.","9":"좋은 말이 좋은 영향을 준다는 생각에는 공감하면서도, 과학이라며 확신하고 강요하는 서술은 부담스럽다는 반응이 많았어요. 그래도 생각이 물을 바꾼다면 사람은 얼마나 바꿀 수 있을까 하며, 칭찬과 고마움을 말로 건네 보자는 다짐으로 이어졌어요.","10":"사건은 터지지만 해결되지 않은 채 지나가는 단편들처럼 우리 삶도 그렇다는 이야기가 나왔어요. 한 멤버는 「오늘의 커피」를 이어 쓴 짧은 소설을 올렸어요. 이 책 모임은 양수로 떠난 1박 2일이었어요.","11":"봉건제에서 대공황까지 자본주의의 역사를 정리한 글과 함께, 노동조합은 임금 인상이 아니라 살아남기 위한 몸부림이었다는 깨달음, 지금 누리는 권리가 그냥 주어진 게 아니라는 이야기가 나왔어요. 미디어아트 전시에서 본 ‘주문’을 자본주의와 엮은 글도 올라왔어요.","12":"제주 편이라, 책을 들고 한라산 영실과 4·3 유적지를 찾아간 여행기가 올라왔어요. ‘아는 만큼 보인다’는 말에 매여 아는 만큼만 보게 됐다는 고백, 기념관 건축에 대한 저자의 불평에 파리의 작은 전쟁 기념관을 떠올린 글도 있었어요.","203":"다섯 명이 읽고 별점은 3.5부터 5까지 갈렸어요. 반전을 거듭하는 짜임새에 감탄하면서도 동기가 허술하다는 아쉬움이 나왔고, 이야기는 각자의 열등감과 시기심으로 이어졌어요.","204":"판단 없이 들어 주는 일과 각자 곁에 둔 ‘유령’, 삶을 붙드는 ‘린치핀’에 대해 이야기했어요. 마지막엔 여섯 명이 이 책을 한 문장으로 남겼어요."};
 
 const TOPIC={"54":{"note":"이날 가져온 책은 기록에 남아 있지 않아, 모임 주제로 표지와 책등을 만들었어요."},"55":{"note":"이날 가져온 책은 기록에 남아 있지 않아, 모임 주제로 표지와 책등을 만들었어요."},"56":{"q":"가고 싶은 나라나 도시가 배경인 소설, 또는 그 나라 작가의 책을 한 권씩 가져왔어요.","books":["인페르노","마션","꾸뻬 씨의 행복 여행","낯선 정원에서 엄마를 만나다","나의 문화유산답사기 (남한강편)","동유럽 문화도시 기행","파란달의 시네마 레시피","당신의 이름을 지어다가 며칠은 먹었다"],"note":"표지와 책등은 이날 가져온 『꾸뻬 씨의 행복 여행』으로 대신했어요."},"59":{"q":"읽다가 덮어 둔 책을 끝까지 읽고 매듭짓는 모임이었어요.","books":["수전 손택의 말","한국이 싫어서","고뇌의 원근법","지극히 인간적인 삶에 대하여","살인자의 기억법","이것이 인간인가","높고 푸른 사다리"],"note":"표지와 책등은 이날 가져온 『한국이 싫어서』로 대신했어요."},"60":{"note":"표지와 책등은 프리모 레비의 대표작 『이것이 인간인가』로 대신했어요."},"63":{"note":"이날 가져온 책은 기록에 남아 있지 않아, 모임 주제로 표지와 책등을 만들었어요."},"65":{"note":"이날 가져온 책은 기록에 남아 있지 않아, 모임 주제로 표지와 책등을 만들었어요."},"66":{"q":"세상이 모두 물에 잠기고 배에 딱 한 권만 실을 수 있다면, 어떤 책을 올릴까?","books":["SAS 서바이벌 가이드 (야생편)","가라앉은 자와 구조된 자","고맙습니다","끝없는 도전과 용기","레미제라블","토지","예루살렘의 아이히만"],"note":"표지와 책등은 호스트가 고른 『예루살렘의 아이히만』으로 대신했어요."},"68":{"note":"이날 가져온 책은 기록에 남아 있지 않아, 모임 주제로 표지와 책등을 만들었어요."},"71":{"note":"이날 가져온 책은 기록에 남아 있지 않아, 모임 주제로 표지와 책등을 만들었어요."},"76":{"note":"표지와 책등은 윤동주의 시집 『하늘과 바람과 별과 시』로 대신했어요."},"110":{"note":"표지와 책등은 김애란의 소설집 『바깥은 여름』으로 대신했어요."},"111":{"note":"표지와 책등은 이날 함께 읽은 『박완서의 말』로 대신했어요."}};
 const $=id=>document.getElementById(id);
@@ -540,7 +554,7 @@ $('lineup').innerHTML=B.filter(b=>b.season===S).sort((a,b)=>a.no-b.no).map(b=>{
 {const n=byNo.get(nextNo);if(n&&n.y24)$('nowbuy').innerHTML=ybuy(n,'btn solid','다음 책 예스24에서 보기')}
 
 /* 멤버 한줄평 */
-$('notes').innerHTML=B.filter(b=>(R[b.no]||b.sum)&&!STORY[b.no]).sort((a,b)=>b.no-a.no).map(b=>`<li class="nt"><button class="nc" data-no="${b.no}" aria-label="${esc(b.title)} 기록 보기">${cover(b,1)}</button><div><button class="ntt" data-no="${b.no}">『${esc(b.title)}』</button><time>${ymd(b.date)} · ${b.season}번째 바퀴</time>${(R[b.no]||[]).map(t=>`<q>${esc(t)}</q>`).join('')}${b.sum?`<q>${esc(b.sum)}<small>모임 총평</small></q>`:''}</div></li>`).join('');
+$('notes').innerHTML=B.filter(b=>(R[b.no]||b.sum)&&!$('talk-'+b.no)).sort((a,b)=>b.no-a.no).map(b=>`<li class="nt"><button class="nc" data-no="${b.no}" aria-label="${esc(b.title)} 기록 보기">${cover(b,1)}</button><div><button class="ntt" data-no="${b.no}">『${esc(b.title)}』</button><time>${ymd(b.date)} · ${b.season}번째 바퀴</time>${(R[b.no]||[]).map(t=>`<q>${esc(t)}</q>`).join('')}${b.sum?`<q>${esc(b.sum)}<small>모임 총평</small></q>`:''}</div></li>`).join('');
 
 /* 모임 기록 */
 let q='',gf='',asc=false,view='list';
@@ -551,7 +565,7 @@ read.forEach(b=>b.author&&b.author.split(', ').forEach(a=>ac.set(a,(ac.get(a)||0
 const top=[...ac].filter(a=>a[1]>=3).sort((a,b)=>b[1]-a[1]);
 const twice=[...new Set(read.map(b=>b.title))].filter(t=>read.filter(b=>b.title===t).length>1);
 $('facts').innerHTML=`<p><b>세 번 이상 읽은 작가</b>${top.map(([a,k])=>`<button data-q="${esc(a)}">${esc(a)}</button> ${k}번`).join(' · ')}</p><p><b>두 번 펼친 책</b>${twice.map(t=>`<button data-q="${esc(t)}">『${esc(t)}』</button>`).join(' ')}</p>`;
-const way=s=>{const c={};B.filter(b=>b.season===s&&!b.extra).forEach(b=>{const t=b.theme.split(' · ')[0].replace(/ \(\d+권\)/,'').replace(/ & .+$/,'');if(t)c[t]=(c[t]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t&&t[1]>1?t[0]:''};
+const way=s=>{const c={};B.filter(b=>b.season===s&&!b.extra).forEach(b=>{const t=b.theme.split(' · ')[0].replace(/ \(\d+권\)/,'').replace(/ & .+$/,'');if(t)c[t]=(c[t]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];const WN={'주제별 읽기':'주제 읽기','회차 도서 미리 정하기':'한 해 치 미리 정하기','영화가 된 원작들':'영화가 된 원작'};return t&&t[1]>1?(WN[t[0]]||t[0]):''};
 const badges=b=>(STORY[b.no]?'<em class="s">나눈 이야기</em>':'')+(VIDEO[b.no]?'<em class="s">팟캐스트</em>':'')+(TOPIC[b.no]&&TOPIC[b.no].books?`<em>가져온 책 ${TOPIC[b.no].books.length}</em>`:'')+(R[b.no]?`<em>한줄평 ${R[b.no].length}</em>`:'')+(b.sum?'<em>총평</em>':'')+(b.extra?'<em>번외</em>':'');
 const row=b=>`<li><button class="rw" data-no="${b.no}">${cover(b,1)}<span class="rd">${b.date?ymd(b.date):done(b)?'날짜 미기록':'읽을 예정'}</span><span class="rt"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}</span><span class="rg"><i style="--c:${grp(b.genre)[1]}"></i>${esc(b.genre||'주제·기타')}</span><span class="rb">${badges(b)}</span></button></li>`;
 const ym=d=>d.slice(0,7).replace('-','.');
@@ -565,7 +579,7 @@ function list(){
     const w=way(s),n=B.filter(b=>b.season===s&&done(b)).length;
     const bs=L.filter(b=>b.season===s).sort((a,b)=>asc?a.no-b.no:b.no-a.no);
     const body=view==='grid'?`<ul class="gal">${bs.map(b=>`<li><button data-no="${b.no}">${cover(b)}<span class="t">${esc(b.title)}</span></button></li>`).join('')}</ul>`:`<ul>${bs.map(row).join('')}</ul>`;
-    return `<div class="ss"><header><h3>${s}<small>번째 바퀴</small></h3><p>${[per,w,n+'권'].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<br>')}</p></header>${body}</div>`;
+    return `<div class="ss"><header><h3>${s}<small>번째 바퀴</small></h3>${w?`<em class="way" title="이 바퀴에 책을 고른 방식">${esc(w)}</em>`:''}<p>${[per,n+'권'].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<br>')}</p></header>${body}</div>`;
   }).join(''):'<p class="none">찾는 책이 없어요. 다른 낱말로 찾아보세요.</p>';
   $('found').textContent=k||gf?`${L.length}권을 찾았어요`:'';
   $('bars').innerHTML=counts.map(([n,c,v])=>`<li><button data-g="${n}" aria-pressed="${gf===n}"><span>${n}</span><i style="--c:${c};width:${v/mx*100}%"></i><em>${v}</em></button></li>`).join('');
@@ -587,7 +601,7 @@ function show(no){
   pn.innerHTML=`<button class="x" id="x" type="button" aria-label="닫기">×</button>
   <div class="dh">${cover(b)}<div>${b.theme?`<p class="kick">${esc(b.theme)}</p>`:''}<h2 id="dt">${esc(b.title)}</h2>${b.author?`<p class="da">${esc(b.author)}</p>`:''}</div></div>
   <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-  ${STORY[no]?`<div class="dsec"><h3>함께 나눈 이야기</h3><p>${STORY[no]}</p><a class="more" href="#talk-${no}">이날의 이야기 전체 보기</a></div>`:''}
+  ${STORY[no]?`<div class="dsec"><h3>함께 나눈 이야기</h3><p>${esc(STORY[no])}</p>${$('talk-'+no)?`<a class="more" href="#talk-${no}">이날의 이야기 전체 보기</a>`:''}</div>`:''}
   ${T?`<div class="dsec">${T.books?`<h3>이날 가져온 책</h3><p>${esc(T.q)}</p><ul class="tbooks">${T.books.map(t=>`<li>『${esc(t)}』</li>`).join('')}</ul>`:''}<p class="tnote">${esc(T.note)}</p></div>`:''}
   ${b.sum?`<div class="dsec"><h3>모임 총평</h3><p class="qt2">“${esc(b.sum)}”</p></div>`:''}
   ${R[no]?`<div class="dsec"><h3>멤버 한줄평</h3><ul class="qs">${R[no].map(t=>`<li>“${esc(t)}”</li>`).join('')}</ul></div>`:''}
@@ -626,13 +640,27 @@ document.querySelectorAll('article.story[id^="talk-"]').forEach(a=>{const b=byNo
   const w=document.createElement('div');w.className='y24s';w.innerHTML=ybuy(b,'btn');s.append(w)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-yv]');if(!t)return;const w=t.closest('.ytp'),id=t.dataset.yv;
   w.querySelectorAll('[data-yv]').forEach(x=>x.setAttribute('aria-selected',x===t?'true':'false'));
-  w.querySelector('iframe').src=`https://www.youtube.com/embed/${id}?rel=0`;w.querySelector('.ywatch').href=`https://www.youtube.com/watch?v=${id}`});
+  w.querySelector('iframe').src=`https://www.youtube.com/embed/${id}?rel=0`;w.querySelector('.ywatch').href=`https://www.youtube.com/watch?v=${id}`;
+  const ent=Object.values(VIDEO).flat().find(x=>x[1]===id),old=w.querySelector('.ych');if(old)old.remove();if(ent&&ent[2])w.querySelector('.ytf').insertAdjacentHTML('afterend',chap(ent))});
+// 이야기별로 듣기: 그 시각에 멈춰 둔 채로 불러와요(자동 재생 없음, 재생은 직접)
+document.addEventListener('click',e=>{const t=e.target.closest('[data-yt-at]');if(!t)return;const w=t.closest('.ytp');
+  w.querySelector('iframe').src=`https://www.youtube.com/embed/${t.dataset.ytId}?rel=0&start=${t.dataset.ytAt}`;w.querySelectorAll('[data-yt-at]').forEach(x=>x.classList.toggle('on',x===t))});
 // 책 공유: 책마다 미리보기가 있는 kogung.com/b/번호/ 주소
 const toast=document.createElement('div');toast.className='toast';toast.setAttribute('role','status');document.body.append(toast);
 let tz;const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(tz);tz=setTimeout(()=>toast.classList.remove('show'),1800)};
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-share]');if(!t)return;const b=byNo.get(+t.dataset.share),url=`https://kogung.com/b/${b.no}/`,title=`『${b.title.replace(/^.+? 읽기 · /,'')}』 · 고궁독서`;
   if(navigator.share){try{await navigator.share({title,url});return}catch(err){if(err&&err.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);say('링크를 복사했어요')}catch(_){prompt('이 주소를 복사해 주세요',url)}});
+// 그해 이맘때: 오늘과 날짜가 가장 가까운 지난해 모임 한 권
+(()=>{const now=new Date(),y=now.getFullYear(),doy=t=>Math.round((Date.UTC(2001,t.getMonth(),t.getDate())-Date.UTC(2001,0,1))/864e5),td=doy(now);
+  const line=b=>(R[b.no]||[])[0]||(STORY[b.no]||'').split(/(?<=[.?!])\s/)[0]||b.sum||(TOPIC[b.no]&&TOPIC[b.no].books?'가져온 책 '+TOPIC[b.no].books.slice(0,2).map(t=>`『${t}』`).join(', ')+(TOPIC[b.no].books.length>2?` 외 ${TOPIC[b.no].books.length-2}권`:''):'');
+  const c=B.filter(b=>b.title&&b.date&&+b.date.slice(0,4)<y).map(b=>{const [Y,M,D]=b.date.split('-').map(Number);let g=Math.abs(doy(new Date(Y,M-1,D))-td);g=Math.min(g,365-g);return{b,g}}).filter(x=>x.g<=10)
+    .sort((a,c)=>(a.g>3)-(c.g>3)||(line(c.b)?1:0)-(line(a.b)?1:0)||a.g-c.g||c.b.date.localeCompare(a.b.date));
+  if(!c.length)return;const{b,g}=c[0],n=y-+b.date.slice(0,4),q=line(b),el=$('ago');
+  el.innerHTML=`<button type="button" data-no="${b.no}">${cover(b,1)}<span><small>${n}년 전 ${g<=3?'이번 주':'이맘때'}</small><b>${/ 읽기 · /.test(b.title)?esc(b.title):`『${esc(b.title)}』`}</b>${q?`<span class="q">${q.startsWith('가져온 책 ')?esc(q):`“${esc(q.length>70?q.slice(0,68)+'…':q)}”`}</span>`:''}<span class="d">${ymd(b.date)}</span></span></button>`;el.hidden=false})();
+// 15주년(2027년 4월 11일) 한 달 전부터 4월 말까지 첫 화면 알림
+(()=>{const now=new Date(),t=new Date(2027,3,11),n=Math.ceil((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(n>30||n<-19)return;const a=$('ann');
+  a.innerHTML=`<span>${n>0?`고궁독서 15주년까지 D-${n}`:n===0?'오늘, 고궁독서 15주년이에요':'고궁독서가 15주년을 맞았어요'}</span><span>15년 이야기 보기 →</span>`;a.hidden=false})();
 // 맨 위로: 떠 있는 버튼과 로고
 const tt=$('totop'),nl=$('links');
 function toTop(e){if(e)e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(location.hash&&!/^#book-/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
