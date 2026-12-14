@@ -119,6 +119,7 @@ def book_page(b, d, c, season_of, done):
         v = video[0][1]
         secs.append(f'<section><h2>독서모임 팟캐스트</h2><div class="v"><iframe src="https://www.youtube.com/embed/{v}?rel=0" title="고궁독서 독서모임 팟캐스트 {esc(short)}" loading="lazy" '
                     f'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+                    + ''.join(f'<p class="note">{esc(x[0])} 이야기별로 듣기: ' + ' · '.join(f'<a href="https://www.youtube.com/watch?v={x[1]}&amp;t={t}s" target="_blank" rel="noopener">{t // 60}:{t % 60:02d} {esc(l)}</a>' for t, l in x[2]) + '</p>' for x in video if len(x) > 2 and x[2])
                     + '<p class="note">' + ' · '.join(f'<a href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener">{esc(x[0])} 유튜브에서 보기</a>' for x in video)
                     + ' · <a href="https://www.youtube.com/@kogung.reading?sub_confirmation=1" target="_blank" rel="noopener">채널 구독하기</a></p>'
                     + '</section>')
