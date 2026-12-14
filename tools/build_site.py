@@ -19,6 +19,13 @@ def y24(b):
     """(주소, 애드온 링크인지) — 예스24 링크가 없는 책은 ('', False)"""
     return (b[14], bool(b[15])) if len(b) > 15 and b[14] else ('', False)
 
+# 구글 애널리틱스(GA4): kogung.com에서 열렸을 때만 불러와요 (아티팩트 미리보기·로컬 확인은 집계하지 않음)
+GA_ID = 'G-FLCSK3PFGS'
+GA = ("<script>if(/(^|\\.)kogung\\.com$/.test(location.hostname)){var g=document.createElement('script');g.async=1;"
+      f"g.src='https://www.googletagmanager.com/gtag/js?id={GA_ID}';document.head.appendChild(g);"
+      "window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};"
+      f"gtag('js',new Date());gtag('config','{GA_ID}')}}</script>")
+
 
 def long(d):
     y, m, dd = d.split('-'); return f'{y}년 {int(m)}월 {int(dd)}일'
@@ -60,7 +67,7 @@ def build_index(d, c, read, season):
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY']))
            .replace('__TOPIC__', js(c['TOPIC'])).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf'])))
-           .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra)
+           .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra + GA + '\n')
            .replace('__Y24NOTE__', f'<p class="adf">{AD_FOOT}</p>' if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
     assert '__' + 'DATA__' not in out
     open(P('index.html'), 'w').write(out)
@@ -146,6 +153,7 @@ def book_page(b, d, c, season_of, done):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2511b">
+{GA}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>{CSS}</style>
 <script type="application/ld+json">{js(ld)}</script>
@@ -256,6 +264,7 @@ def anniversary_page(d, c, read, season, done):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2511b">
+{GA}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>{css}</style>
 </head>

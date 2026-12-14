@@ -560,6 +560,7 @@ const ov=$('ov'),pn=$('pn');
 const titled=B.filter(b=>b.title).sort((a,b)=>a.no-b.no);
 let back=null;
 function show(no){
+  {const b=byNo.get(no);if(b&&window.gtag)gtag('event','book_view',{book_no:no,book_title:b.title})}
   const b=byNo.get(no);if(!b||!b.title)return hide();
   if(ov.hidden)back=document.activeElement;
   const i=titled.indexOf(b),pv=titled[i-1],nx=titled[i+1];
