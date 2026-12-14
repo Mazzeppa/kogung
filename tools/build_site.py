@@ -10,7 +10,7 @@ esc = lambda s: html.escape(str(s or ''), quote=True)
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 
-# 예스24 애드온: 수수료를 받는 링크에 마우스를 올리면 그 사실이 말풍선으로 떠요 (터치 화면은 버튼 아래에 적어 둬요)
+# 예스24 애드온: 수수료를 받는다는 안내는 페이지 맨 아래에 작게 적어요
 AD = '예스24 링크로 구매하시면 홈페이지 운영자가 구매 금액의 3%를 예스24로부터 수수료로 받아요.'
 AD_FOOT = '책마다 있는 예스24 링크는 예스24 애드온 링크라서, 이 링크로 구매하시면 홈페이지 운영자가 구매 금액의 3%를 예스24로부터 수수료로 받아요.'
 
@@ -61,7 +61,7 @@ def build_index(d, c, read, season):
            .replace('__TOPIC__', js(c['TOPIC'])).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf'])))
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra)
-           .replace('__Y24NOTE__', ' ' + AD_FOOT if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
+           .replace('__Y24NOTE__', f'<p class="adf">{AD_FOOT}</p>' if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
     assert '__' + 'DATA__' not in out
     open(P('index.html'), 'w').write(out)
 
@@ -85,12 +85,7 @@ ul.q{list-style:none;margin:0;padding:0;display:grid;gap:10px}ul.q li{padding:14
 .muted{color:var(--soft)}.note{font-size:14px;color:var(--soft)}
 .v{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 60px}.acts a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line)}.acts a.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.yw{position:relative;display:inline-flex}
-.yw .adn{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:max-content;max-width:min(300px,calc(100vw - 48px));margin:0;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:1.5;text-align:left;white-space:normal;box-shadow:0 12px 30px -12px #0008;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
-.yw .adn::after{content:\"\";position:absolute;left:22px;top:100%;border:6px solid transparent;border-top-color:var(--ink)}
-.yw:hover .adn,.yw:focus-within .adn{opacity:1;visibility:visible;transform:none}
-/* 마우스가 없는 터치 화면에서는 말풍선 대신 버튼 아래에 적어 둬요 */
-@media (hover:none){.yw{display:block}.yw .adn{position:static;width:auto;max-width:none;margin:8px 0 0;padding:0;background:none;color:var(--soft);box-shadow:none;opacity:1;visibility:visible;transform:none}.yw .adn::after{display:none}.acts .yw{display:contents}.acts .yw .adn{order:9;flex-basis:100%;margin:2px 0 0}}
+.adf{margin:16px 0 0;font-size:11.5px;line-height:1.6;opacity:.85}
 footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer a{margin-right:14px}
 @media(max-width:560px){.hero{grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:28px}}"""
 
@@ -161,9 +156,9 @@ def book_page(b, d, c, season_of, done):
 <div class="hero">{f'<img src="{img}" alt="『{esc(short)}』 표지" width="240">' if img else '<span></span>'}<div>{f'<p class="kick">{esc(b[7])}</p>' if b[7] else ''}<h1>{esc(title)}</h1>{f'<p class="au">{esc(b[3])}</p>' if b[3] else ''}</div></div>
 <dl>{''.join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in f if v)}</dl>
 {''.join(secs)}
-<div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<span class="yw"><a href="{esc(yu)}" target="_blank" rel="sponsored noopener" aria-describedby="ad">예스24에서 보기</a><span class="adn" role="tooltip" id="ad">{AD}</span></span>' if ya else f'<a href="{esc(yu)}" target="_blank" rel="noopener">예스24에서 보기</a>' if yu else ''}</div>
+<div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<a href="{esc(yu)}" target="_blank" rel="{"sponsored noopener" if ya else "noopener"}">예스24에서 보기</a>' if yu else ''}</div>
 </main>
-<footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임</p><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">Instagram</a></div></footer>
+<footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임</p><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">Instagram</a>{f'<p class="adf">{AD}</p>' if ya else ''}</div></footer>
 </body>
 </html>
 """
