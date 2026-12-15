@@ -28,7 +28,7 @@ GA = ("<script>if(/(^|\\.)kogung\\.com$/.test(location.hostname)){var g=document
 
 
 # 따로 열리는 페이지(문장·읽는 법·15년)도 첫 페이지와 같은 메뉴
-NAV_ITEMS = [('/#about', '소개'), ('/#members', '멤버'), ('/#now', '이번 바퀴'), ('/#talk', '이야기'), ('/#records', '기록'), None, ('/lines/', '문장'), ('/15/', '15년')]
+NAV_ITEMS = [('/#about', '소개'), ('/#members', '멤버'), ('/#now', '이번 바퀴'), ('/#talk', '이야기'), ('/#records', '기록'), None, ('/lines/', '문장'), ('/ask/', '질문'), ('/15/', '15년')]
 NAV_CSS = """.top .w{flex-wrap:wrap;column-gap:20px}.tnav{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tnav::-webkit-scrollbar{display:none}
 .tnav a{flex:none;padding:8px 11px;border-radius:8px;font-size:15px;font-weight:500;color:var(--soft);text-decoration:none;white-space:nowrap}.tnav a:hover{color:var(--ink);background:var(--panel)}
 .tnav a.on{color:var(--ink);background:var(--panel);font-weight:600}.tnav .sep{flex:none;align-self:center;width:1px;height:16px;margin:0 8px;background:var(--line)}
@@ -107,7 +107,7 @@ def build_index(d, c, read, season):
     extra = open(P('tools', 'head_extra.html')).read() if os.path.exists(P('tools', 'head_extra.html')) else ''
     data = {k: d[k] for k in ('B', 'R', 'asOf', 'C', 'S', 'K')}
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY'])).replace('__LINES__', js(c.get('LINES', {})))
-           .replace('__TOPIC__', js(c['TOPIC'])).replace('__SEASONPICK__', js(c.get('SEASON', {}))).replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
+           .replace('__TOPIC__', js(c['TOPIC'])).replace('__SEASONPICK__', js(c.get('SEASON', {}))).replace('__ASK__', js(c.get('ASK', {}))).replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf']))).replace('__WAYS_KO__', KO_NUM[len(c.get('WAYS', []))])
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra + GA + '\n')
            .replace('__Y24NOTE__', f'<p class="adf">{AD_FOOT}</p>' if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
@@ -129,6 +129,8 @@ h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.2;letter-spacing:-.04em
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 20px;margin:0;padding:18px 0;border-block:1px solid var(--line)}
 dt{font-size:13px;color:var(--soft)}dd{margin:2px 0 0;font-weight:600}
 section{margin:30px 0}h2{margin:0 0 10px;font-size:20px;letter-spacing:-.03em}
+ol.ask{margin:0;padding-left:1.35em;display:grid;gap:10px}ol.ask li::marker{color:var(--acc);font-weight:700}
+button.cpy{display:inline-flex;align-items:center;min-height:40px;margin-top:14px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 ul.q{list-style:none;margin:0;padding:0;display:grid;gap:10px}ul.q li{padding:14px 16px;border-radius:14px;background:var(--panel)}
 ul.ln{list-style:none;margin:0;padding:0;display:grid;gap:14px}ul.ln li{padding:2px 0 2px 16px;border-left:3px solid var(--acc)}ul.ln small{display:block;margin-top:4px;font-size:13px;color:var(--soft)}
 .ch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ch a{display:inline-flex;min-height:40px;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px}
@@ -144,16 +146,29 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color
 @media(max-width:560px){.hero{grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:28px}}"""
 
 
+def ask_text(b, A):
+    """질문 복사하기로 클립보드에 담기는 글"""
+    t = b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』'
+    return f'{t} 독서모임 질문\n' + '\n'.join(f'{i}. {q}' for i, q in enumerate(A, 1)) + f'\n고궁독서 kogung.com/b/{b[0]}/'
+
+
+COPY_JS = ("<script>document.addEventListener('click',async e=>{const t=e.target.closest('[data-copy]');if(!t)return;const o=t.dataset.label||(t.dataset.label=t.textContent);"
+           "try{await navigator.clipboard.writeText(t.dataset.copy);t.textContent='복사했어요'}catch(_){t.textContent='복사하지 못했어요'}"
+           "if(window.gtag)gtag('event','ask_copy');setTimeout(()=>{t.textContent=o},2000)})</script>")
+
+
 def book_page(b, d, c, season_of, done):
     no = b[0]; title = b[2]; short = re.sub(r'^.+? 읽기 · ', '', title); topic = short != title
     R = d['R'].get(str(no)) or []; story = c['STORY'].get(str(no)); video = c['VIDEO'].get(str(no)); T = c['TOPIC'].get(str(no))
     L = c.get('LINES', {}).get(str(no)) or []
+    A = c.get('ASK', {}).get(str(no)) or []
     when = long(b[1]) if b[1] else ('날짜 기록 없음' if done(b) else '읽을 예정')
     seas = f'{b[5]}번째 바퀴' + (' 번외' if b[6] else '')
     if done(b):
         desc = f"{when}, 고궁독서 {seas} 모임에서 함께 읽은 " + (f"{b[3]}의 『{short}』." if b[3] and not topic else f"『{short}』." if not topic else f"주제 ‘{short}’.")
     else:
         desc = f"고궁독서 {seas}에서 읽을 " + (f"{b[3]}의 『{short}』." if b[3] else f"『{short}』.")
+    if A: desc += f' 독서모임에서 나눌 질문 {len(A)}개도 실었어요.'
     if story: desc += ' ' + story
     elif R: desc += f" 멤버 한줄평: “{R[0]}”"
     desc = desc if len(desc) <= 150 else desc[:148] + '…'
@@ -163,6 +178,9 @@ def book_page(b, d, c, season_of, done):
     secs = []
     talk = f'id="talk-{no}"' in open(P('tools', 'template.html')).read()
     if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p>' + (f'<p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p>' if talk else '') + '</section>')
+    if A: secs.append('<section id="ask"><h2>독서모임 질문</h2><ol class="ask">' + ''.join(f'<li>{esc(q)}</li>' for q in A) + '</ol>'
+                      f'<button class="cpy" type="button" data-copy="{esc(ask_text(b, A))}">질문 복사하기</button>'
+                      '<p class="note">고궁독서가 이 책으로 나눈 이야기에서 뽑은 질문이에요. 모임에서 자유롭게 가져다 쓰세요. <a href="/ask/">다른 책의 질문 보기</a></p></section>')
     if video:
         v = video[0][1]
         secs.append(f'<section><h2>독서모임 팟캐스트</h2><div class="v"><iframe src="https://www.youtube.com/embed/{v}?rel=0" title="고궁독서 독서모임 팟캐스트 {esc(short)}" loading="lazy" '
@@ -192,7 +210,7 @@ def book_page(b, d, c, season_of, done):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(f'『{short}』' if not topic else title)} · 고궁독서</title>
+<title>{esc(f'『{short}』' if not topic else title)}{' 독서모임 질문과 기록' if A else ''} · 고궁독서</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/b/{no}/">
 <meta property="og:type" content="article">
@@ -221,6 +239,7 @@ def book_page(b, d, c, season_of, done):
 <div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<a class="y24b" href="{esc(yu)}" target="_blank" rel="{"sponsored noopener" if ya else "noopener"}" ><img src="/yes24-icon.png" alt="" width="22" height="22">예스24에서 보기</a>' if yu else ''}</div>
 </main>
 <footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임</p><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">Instagram</a>{f'<p class="adf">{AD}</p>' if ya else ''}</div></footer>
+{COPY_JS if A else ''}
 </body>
 </html>
 """
@@ -351,8 +370,8 @@ def anniversary_page(d, c, read, season, done):
 """
 
 
-def shell(path, title, desc, css, body, script=''):
-    """새 페이지(/lines/)의 공통 틀 — 책 페이지와 같은 머리·꼬리"""
+def shell(path, title, desc, css, body, script='', head=''):
+    """새 페이지(/lines/, /ask/)의 공통 틀 — 책 페이지와 같은 머리·꼬리"""
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -373,13 +392,14 @@ def shell(path, title, desc, css, body, script=''):
 <meta name="theme-color" content="#f2511b">
 {GA}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+{head}
 <style>{CSS}{NAV_CSS}{css}</style>
 </head>
 <body>
 {top_nav(path)}
 <main class="w">
 {body}
-<div class="acts"><a class="p" href="/">고궁독서 책장 보기</a><a href="/lines/">간직하고 싶은 문장</a><a href="/15/">고궁독서 15년</a></div>
+<div class="acts"><a class="p" href="/">고궁독서 책장 보기</a><a href="/lines/">간직하고 싶은 문장</a><a href="/ask/">독서모임 질문</a><a href="/15/">고궁독서 15년</a></div>
 </main>
 <footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임</p><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">Instagram</a></div></footer>
 {script}
@@ -400,25 +420,108 @@ button.pick{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 @media(max-width:560px){.bk{grid-template-columns:48px minmax(0,1fr);gap:4px 14px}.bk>a img{width:48px}}"""
 
 
+DRAW_CSS = """
+.draw{margin:26px 0 10px;padding:22px;border-radius:22px;background:var(--panel);scroll-margin-top:120px}.draw h2{margin:0 0 6px}.draw>p{margin:0;font-size:15px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.chips button{min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dwrap{container-type:inline-size;max-width:420px;margin-top:20px;scroll-margin-top:130px}
+.dcard{display:flex;flex-direction:column;min-height:125cqw;padding:8.9cqw 8.9cqw 8.1cqw;border-radius:14px;background:var(--cb);color:#f7f4ee;box-shadow:0 18px 40px -24px #0009}
+.dcard .db{display:flex;align-items:center;gap:1.4cqw;font-size:max(13px,2.8cqw);font-weight:800;letter-spacing:-.04em}.dcard .db i{width:max(7px,1.5cqw);height:max(7px,1.5cqw);border-radius:50%;background:var(--ca)}
+.dcard .dq{flex:1;display:flex;flex-direction:column;justify-content:center;padding:7cqw 0}
+.dcard .m{font-family:'IBM Plex Sans KR',serif;font-weight:600;font-size:14cqw;line-height:.6;height:6.5cqw;color:var(--ca)}
+.dcard p{margin:0;font-family:'IBM Plex Sans KR','Pretendard Variable',Pretendard,sans-serif;font-weight:500;letter-spacing:-.025em;line-height:1.62;text-wrap:pretty}.dcard p span{display:block;text-wrap:balance}
+.dcard .ds{display:flex;align-items:flex-end;gap:2.8cqw}.dcard .ds img{width:14cqw;border-radius:2px;box-shadow:0 8px 18px -8px #0009}
+.dcard .ds div{flex:1;min-width:0}.dcard .ds b{display:block;font-family:'IBM Plex Sans KR','Pretendard Variable',sans-serif;font-weight:600;font-size:max(14px,3.15cqw);line-height:1.3}.dcard .ds span{display:block;margin-top:2px;font-size:max(12px,2.4cqw);color:var(--cs)}
+.dcard .ds small{font-size:max(11px,2.2cqw);font-weight:600;color:var(--cs);white-space:nowrap}
+.dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dact button,.dact a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.dact button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dact button:disabled{opacity:.6}
+h2.lh{margin:34px 0 0}"""
+PLEX = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600&display=swap">')
+
+
+def cover_tones(d, nos):
+    """문장 카드 배경으로 쓸 책별 색 [바탕, 흐린 글자, 포인트] — 표지에서 뽑아 data/cover_colors.json에 적어 둬요 (표지가 바뀔 때만 다시 계산)"""
+    cp = P('data', 'cover_colors.json'); cache = json.load(open(cp)) if os.path.exists(cp) else {}
+    out, dirty = {}, False
+    for no in nos:
+        f = P('covers', f'{no}.jpg'); k = None
+        if no in d['C'] and os.path.exists(f):
+            k = hashlib.sha1(open(f, 'rb').read()).hexdigest()[:12]
+            if cache.get(str(no), {}).get('k') != k:
+                import quote_cards as qc
+                h, s = qc.cover_color(f)
+                cache[str(no)] = {'k': k, 'c': [qc.tone(h, s, .19), qc.tone(h, s, .72, .25), qc.tone(h, s, .66, .7)]}; dirty = True
+        out[no] = cache[str(no)]['c'] if k else ['#2f2a26', '#b9b1a8', '#e0a184']
+    if dirty: json.dump(cache, open(cp, 'w'), ensure_ascii=False, indent=0, sort_keys=True)
+    return out
+
+
 def lines_page(d, c, done):
-    """/lines/ — 간직하고 싶은 문장 모음 (책마다 모아, 최근 모임부터)"""
+    """/lines/ — 고민으로 문장 뽑기 + 간직하고 싶은 문장 모음 (책마다 모아, 최근 모임부터)"""
     by = {b[0]: b for b in d['B'] if b[2]}
     L = [(int(k), v) for k, v in c.get('LINES', {}).items() if v and int(k) in by and done(by[int(k)])]
     L.sort(key=lambda x: -x[0])
     n = sum(len(v) for _, v in L)
     cov = lambda b: (f'<img src="/covers/{b[0]}.jpg" alt="" width="64" loading="lazy">' if b[0] in d['C'] else '<span></span>')
+    tag = c.get('LTAG', {}); key = lambda no, t: str(no) + '|' + re.sub(r'\s+', '', t)[:24]
+    tones = cover_tones(d, [no for no, _ in L])
+    draw = [{'t': t, 'p': sp, 'n': no, 'g': tag.get(key(no, t), [])} for no, v in L for t, sp in v]
+    books = {no: {'t': by[no][2] if ' 읽기 · ' in by[no][2] else f'『{by[no][2]}』', 'a': by[no][3], 'c': tones[no], 'i': 1 if no in d['C'] else 0} for no, _ in L}
     body = (f'<div class="ph"><p class="k">간직하고 싶은 문장</p><h1>함께 읽은 책에서 옮겨 적은 문장 {n}개</h1>'
-            f'<p>모임마다 멤버들이 마음에 남은 문장을 옮겨 적었어요. 책에 실린 문장만, 쪽수와 함께 {len(L)}권에서 모았어요. 책 제목을 누르면 그 모임의 기록이 열려요.</p>'
-            '<button class="pick" id="pick" type="button">아무 문장이나 하나 보기</button></div>')
+            f'<p>모임마다 멤버들이 마음에 남은 문장을 옮겨 적었어요. 책에 실린 문장만, 쪽수와 함께 {len(L)}권에서 모았어요.</p></div>'
+            '<section class="draw" id="draw"><h2>고민으로 문장 뽑기</h2><p>요즘 마음에 가까운 말을 하나 골라 보세요. 함께 읽은 책에서 문장 한 줄을 뽑아 드려요.</p>'
+            '<div class="chips" id="chips"></div>'
+            '<div class="dwrap" id="dwrap" hidden><div class="dcard" id="dcard" aria-live="polite"></div>'
+            '<div class="dact"><button class="p" id="again" type="button">다른 문장 뽑기</button><button id="save" type="button">이미지로 저장</button><a id="dbook" href="/">이 책의 기록 보기</a></div></div></section>'
+            '<h2 class="lh">책마다 모아 보기</h2>')
     for no, v in L:
         b = by[no]; t = esc(b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』')
         body += (f'<section class="bk" id="b{no}"><a href="/b/{no}/" aria-hidden="true" tabindex="-1">{cov(b)}</a><div><h2><a href="/b/{no}/">{t}</a><span>{b[1][:4]}</span></h2>'
                  '<ul class="ln">' + ''.join(f'<li>{esc(x)}' + (f'<small>{esc(sp)}</small>' if sp else '') + '</li>' for x, sp in v) + '</ul></div></section>')
-    script = ("<script>(()=>{const ls=[...document.querySelectorAll('ul.ln li')];let last;document.getElementById('pick').addEventListener('click',()=>{"
-              "if(last)last.classList.remove('hit');let i;do{i=Math.floor(Math.random()*ls.length)}while(ls.length>1&&ls[i]===last);last=ls[i];"
-              "last.classList.add('hit');last.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})})();</script>")
-    desc = f'고궁독서가 함께 읽은 {len(L)}권에서 멤버들이 옮겨 적은 문장 {n}개. 책에 실린 문장만 쪽수와 함께 모았어요.'
-    return shell('/lines/', '간직하고 싶은 문장', desc, PAGE_CSS, body, script)
+    script = '<script>' + open(P('tools', 'lines_draw.js')).read().replace('__DRAW__', js(draw)).replace('__BOOKS__', js(books)) + '</script>'
+    desc = f'요즘 고민을 고르면 고궁독서가 함께 읽은 책에서 문장 한 줄을 뽑아 드려요. {len(L)}권에서 멤버들이 옮겨 적은 문장 {n}개를 쪽수와 함께 모았어요.'
+    return shell('/lines/', '간직하고 싶은 문장', desc, PAGE_CSS + DRAW_CSS, body, script, PLEX)
+
+
+ASK_CSS = """
+.find{display:block;width:100%;min-height:48px;margin:22px 0 4px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
+details.ak{border-top:1px solid var(--line)}details.ak:last-of-type{border-bottom:1px solid var(--line)}
+details.ak summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;cursor:pointer;list-style:none}details.ak summary::-webkit-details-marker{display:none}
+details.ak summary img,details.ak summary>span:first-child{width:40px;border-radius:2px;display:block}
+details.ak summary b{display:block;line-height:1.35}details.ak summary small{display:block;font-size:13px;color:var(--soft)}
+details.ak summary em{font-style:normal;font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap}details.ak[open] summary em{opacity:.5}
+details.ak .in{padding:4px 0 22px 54px}details.ak .in a{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;margin-left:14px}
+h2.gh{margin:36px 0 12px}.none{padding:30px 0;color:var(--soft)}
+@media(max-width:560px){details.ak .in{padding-left:0}}"""
+
+
+def ask_page(d, c, done):
+    """/ask/ — 책마다 독서모임 질문 (나눈 이야기에서 뽑은 질문, 책 제목 가나다순 + 주제·작가 읽기)"""
+    by = {b[0]: b for b in d['B'] if b[2]}
+    A = [(by[int(k)], v) for k, v in c.get('ASK', {}).items() if v and int(k) in by and done(by[int(k)])]
+    books = sorted([x for x in A if ' 읽기 · ' not in x[0][2]], key=lambda x: (x[0][2], x[0][0]))
+    topics = sorted([x for x in A if ' 읽기 · ' in x[0][2]], key=lambda x: x[0][0])
+    nq = sum(len(v) for _, v in A)
+    def item(b, v):
+        no = b[0]; t = b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』'
+        img = f'<img src="/covers/{no}.jpg" alt="" width="40" loading="lazy">' if no in d['C'] else '<span></span>'
+        sub = ' · '.join(x for x in (b[3], b[4], b[1][:4]) if x)
+        return (f'<details class="ak" id="a{no}" data-k="{esc((b[2] + " " + b[3]).lower())}"><summary>{img}<span><b>{esc(t)}</b><small>{esc(sub)}</small></span><em>질문 {len(v)}개</em></summary>'
+                '<div class="in"><ol class="ask">' + ''.join(f'<li>{esc(q)}</li>' for q in v) + '</ol>'
+                f'<button class="cpy" type="button" data-copy="{esc(ask_text(b, v))}">질문 복사하기</button><a href="/b/{no}/">이 모임의 기록 보기 →</a></div></details>')
+    body = (f'<div class="ph"><p class="k">독서모임 질문</p><h1>함께 읽은 책 {len(A)}권의 독서모임 질문 {nq}개</h1>'
+            '<p>고궁독서가 책마다 실제로 나눈 이야기에서 질문을 뽑았어요. 독서모임 발제나 혼자 읽고 생각을 정리할 때 자유롭게 가져다 쓰세요. 책을 누르면 질문이 펼쳐져요.</p>'
+            '<input class="find" id="find" type="search" placeholder="책 제목이나 작가로 찾기" aria-label="책 제목이나 작가로 찾기"></div>'
+            '<div id="aks">' + ''.join(item(b, v) for b, v in books) + '</div>'
+            + (f'<h2 class="gh" id="th">주제·작가 읽기 모임</h2><div id="aks2">' + ''.join(item(b, v) for b, v in topics) + '</div>' if topics else '')
+            + '<p class="none" id="none" hidden>찾는 책이 아직 없어요. 질문은 이야기가 기록된 모임부터 채우고 있어요.</p>')
+    script = COPY_JS + ("<script>(()=>{const f=document.getElementById('find'),it=[...document.querySelectorAll('details.ak')],th=document.getElementById('th'),no=document.getElementById('none');"
+                        "f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();let n=0;it.forEach(d=>{const ok=!q||d.dataset.k.includes(q);d.hidden=!ok;if(ok)n++});"
+                        "if(th)th.hidden=!!q&&!it.some(d=>!d.hidden&&d.parentNode.id==='aks2');no.hidden=n>0});"
+                        "const h=location.hash.match(/^#a(\\d+)$/);if(h){const d=document.getElementById('a'+h[1]);if(d){d.open=true;d.scrollIntoView({block:'start'})}}})()</script>")
+    desc = f'고궁독서가 함께 읽은 책 {len(A)}권의 독서모임 질문 {nq}개. 실제로 나눈 이야기에서 뽑은 발제 질문을 책마다 모았어요.'
+    return shell('/ask/', '독서모임 질문', desc, PAGE_CSS + ASK_CSS, body, script)
 
 
 KO_NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무']
@@ -482,8 +585,9 @@ def main():
     os.makedirs(P('15'), exist_ok=True)
     open(P('15', 'index.html'), 'w').write(anniversary_page(d, c, read, season, done))
     os.makedirs(P('lines'), exist_ok=True); open(P('lines', 'index.html'), 'w').write(lines_page(d, c, done))
+    os.makedirs(P('ask'), exist_ok=True); open(P('ask', 'index.html'), 'w').write(ask_page(d, c, done))
     os.makedirs(P('ways'), exist_ok=True); open(P('ways', 'index.html'), 'w').write(REDIRECT_WAYS)  # 옛 주소는 15년 페이지로
-    urls = [f'{SITE}/', f'{SITE}/15/', f'{SITE}/lines/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
+    urls = [f'{SITE}/', f'{SITE}/15/', f'{SITE}/lines/', f'{SITE}/ask/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
     open(P('sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                        + ''.join(f'<url><loc>{u}</loc><lastmod>{d["asOf"]}</lastmod></url>\n' for u in urls) + '</urlset>\n')
     open(P('robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')

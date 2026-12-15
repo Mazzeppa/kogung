@@ -77,7 +77,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 </style>
 <div class="navbar"><div class="wrap nav">
   <a class="brand" href="#top"><i></i>고궁독서</a>
-  <nav class="links scroll" id="links" aria-label="메뉴"><a href="#about">소개</a><a href="#members">멤버</a><a href="#now">이번 바퀴</a><a href="#talk">이야기</a><a href="#records">기록</a><span class="sep" aria-hidden="true"></span><a href="lines/">문장</a><a href="15/">15년</a></nav>
+  <nav class="links scroll" id="links" aria-label="메뉴"><a href="#about">소개</a><a href="#members">멤버</a><a href="#now">이번 바퀴</a><a href="#talk">이야기</a><a href="#records">기록</a><span class="sep" aria-hidden="true"></span><a href="lines/">문장</a><a href="ask/">질문</a><a href="15/">15년</a></nav>
   <div class="soc">
     <a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener" aria-label="고궁독서 유튜브"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg><span>YouTube</span></a>
     <a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener" aria-label="고궁독서 인스타그램"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
@@ -478,6 +478,9 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
 .tbooks{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .tbooks li{padding:6px 12px;border-radius:999px;background:var(--panel);font-size:14px}
 .dsec .tnote{margin-top:12px;font-size:13px;color:var(--soft)}
+.askl{margin:0;padding-left:1.35em;display:grid;gap:10px}.askl li::marker{color:var(--acc);font-weight:700}
+.dsec .askn{margin-top:12px;font-size:13px;color:var(--soft)}.askn a{color:inherit}
+.cpy{display:inline-flex;align-items:center;min-height:40px;margin-top:12px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .kb{display:inline-flex;align-items:center;min-height:46px;margin-top:6px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 .pn .adf{margin:16px 0 0;font-size:11.5px;line-height:1.6;color:var(--soft)}
 .dn{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
@@ -502,6 +505,7 @@ const LINES=__LINES__;
 
 const TOPIC=__TOPIC__;
 const SEASONPICK=__SEASONPICK__;
+const ASK=__ASK__;
 const FILM=__FILM__;
 const LINKS=__LINKS__;
 const WAYN=__WAYN__;
@@ -619,6 +623,7 @@ function show(no){
   <div class="dh">${cover(b)}<div>${b.theme?`<p class="kick">${esc(b.theme)}</p>`:''}<h2 id="dt">${esc(b.title)}</h2>${b.author?`<p class="da">${esc(b.author)}</p>`:''}</div></div>
   <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${WAYN[no]?`<div><dt>이날의 방식</dt><dd class="dway">${WAYN[no].map(([i,n])=>`<a href="15/#${i}">${esc(n)}</a>`).join('')}</dd></div>`:''}</dl>
   ${STORY[no]?`<div class="dsec"><h3>함께 나눈 이야기</h3><p>${esc(STORY[no])}</p>${$('talk-'+no)?`<a class="more" href="#talk-${no}">이날의 이야기 전체 보기</a>`:''}</div>`:''}
+  ${ASK[no]?`<div class="dsec"><h3>독서모임 질문</h3><ol class="askl">${ASK[no].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="askn">고궁독서가 이 책으로 나눈 이야기에서 뽑은 질문이에요. <a href="ask/">다른 책의 질문 보기</a></p><button class="cpy" type="button" data-ask="${no}">질문 복사하기</button></div>`:''}
   ${T?`<div class="dsec">${T.books?`<h3>이날 가져온 책</h3><p>${esc(T.q)}</p><ul class="tbooks">${T.books.map(t=>`<li>『${esc(t)}』</li>`).join('')}</ul>`:''}<p class="tnote">${esc(T.note)}</p></div>`:''}
   ${b.sum?`<div class="dsec"><h3>모임 총평</h3><p class="qt2">“${esc(b.sum)}”</p></div>`:''}
   ${R[no]?`<div class="dsec"><h3>멤버 한줄평</h3><ul class="qs">${R[no].map(t=>`<li>“${esc(t)}”</li>`).join('')}</ul></div>`:''}
@@ -673,6 +678,10 @@ let tz;const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeou
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-share]');if(!t)return;const b=byNo.get(+t.dataset.share),url=`https://kogung.com/b/${b.no}/`,title=`『${b.title.replace(/^.+? 읽기 · /,'')}』 · 고궁독서`;
   if(navigator.share){try{await navigator.share({title,url});return}catch(err){if(err&&err.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);say('링크를 복사했어요')}catch(_){prompt('이 주소를 복사해 주세요',url)}});
+// 독서모임 질문 복사하기
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-ask]');if(!t)return;const b=byNo.get(+t.dataset.ask),
+  txt=`${isTopic(b)?b.title:`『${b.title}』`} 독서모임 질문\n${ASK[b.no].map((q,i)=>`${i+1}. ${q}`).join('\n')}\n고궁독서 kogung.com/b/${b.no}/`;
+  try{await navigator.clipboard.writeText(txt);say('질문을 복사했어요')}catch(_){say('복사하지 못했어요')}if(window.gtag)gtag('event','ask_copy',{book_no:b.no})});
 // 계절의 책: 달에 따라 겨울(12~2)·봄(3~5)·여름(6~8)·가을(9~11), content.json SEASON
 (()=>{const m=new Date().getMonth()+1,k=m<3||m==12?'winter':m<6?'spring':m<9?'summer':'autumn',S=SEASONPICK[k];if(!S||!S.picks)return;
   const by=new Map(B.map(b=>[b.no,b])),L=S.picks.map(([no,t])=>[by.get(no),t]).filter(x=>x[0]);if(!L.length)return;const el=$('spick');
@@ -688,7 +697,7 @@ let AGO='';
 // 오늘의 문장: ‘간직하고 싶은 문장’ 가운데 날마다 하나 (짧은 문장에서 고르고, 같은 날엔 누구에게나 같은 문장)
 (()=>{const pool=[];for(const [k,v] of Object.entries(LINES)){const b=byNo.get(+k);if(!b||!done(b))continue;v.forEach(([t,p])=>{if(t.length<=130)pool.push({b,t,p})})}
 if(!pool.length&&!AGO)return;pool.sort((x,y)=>hash(x.t)-hash(y.t));const n=new Date(),day=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5),x=pool.length?pool[day%pool.length]:null,el=$('tday');
-el.innerHTML=(x?`<small>오늘의 문장</small><blockquote>${esc(x.t)}</blockquote><div class="s"><button type="button" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><a href="lines/">문장 모음 →</a></div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
+el.innerHTML=(x?`<small>오늘의 문장</small><blockquote>${esc(x.t)}</blockquote><div class="s"><button type="button" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><a href="lines/#draw">문장 뽑기 →</a></div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
 // 15주년(2027년 4월 11일) 한 달 전부터 4월 말까지 첫 화면 알림
 (()=>{const now=new Date(),t=new Date(2027,3,11),n=Math.ceil((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(n>30||n<-19)return;const a=$('ann');
   a.innerHTML=`<span>${n>0?`고궁독서 15주년까지 D-${n}`:n===0?'오늘, 고궁독서 15주년이에요':'고궁독서가 15주년을 맞았어요'}</span><span>15년 이야기 보기 →</span>`;a.hidden=false})();
