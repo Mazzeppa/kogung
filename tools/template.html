@@ -316,6 +316,7 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
           </ul>
           <p class="end">모임은 오늘 밤 나의 린치핀에게 ‘이야기를 들려줘요’라고 말해 보자는 인사로 끝났어요.</p>
         </div>
+        <div class="ytp" data-yt="204"></div>
       </div>
     </article>
 
@@ -468,7 +469,7 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts .kb{margin:0}
 .shr{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:600}.shr svg{width:18px;height:18px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,10px);padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
-.ytp{margin:22px 0 4px}.ytp:empty{display:none}.ytt{display:flex;gap:6px;margin-bottom:10px}.ytt button{min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:600;opacity:.7}.ytt button[aria-selected=true]{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.ytp{margin:22px 0 4px}.ytf iframe{background:#000}.ytp:empty{display:none}.ytt{display:flex;gap:6px;margin-bottom:10px}.ytt button{min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:600;opacity:.7}.ytt button[aria-selected=true]{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .ytf{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.ytf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ytl{margin:10px 0 0;font-size:14px;opacity:.8}
 .ych{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ych button{display:inline-flex;gap:6px;align-items:baseline;min-height:34px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:999px;background:none;color:inherit;font-size:13px}.ych b{font-variant-numeric:tabular-nums;opacity:.7}.ych button.on{background:color-mix(in srgb,currentColor 12%,transparent)}.ytl a{color:inherit;text-underline-offset:3px}
@@ -652,7 +653,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)shut()})
 addEventListener('hashchange',route);
 list();route();
 // 팟캐스트 플레이어: 자동 재생 없이, 탭으로 하이라이트/전체 전환
-document.querySelectorAll('[data-yt]').forEach(el=>{el.innerHTML=player(+el.dataset.yt)});
+document.querySelectorAll('[data-yt]').forEach(el=>{if(VIDEO[+el.dataset.yt])el.innerHTML=player(+el.dataset.yt)});
 // 나눈 이야기: 책 표지 옆에 예스24 구매 링크
 document.querySelectorAll('article.story[id^="talk-"]').forEach(a=>{const b=byNo.get(+a.id.slice(5)),s=a.querySelector('.side>div');if(!b||!b.y24||!s)return;
   const w=document.createElement('div');w.className='y24s';w.innerHTML=ybuy(b,'btn');s.append(w)});

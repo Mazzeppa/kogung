@@ -30,7 +30,9 @@ jobs:
         run: |
           pip install --quiet pillow
           npm pack pretendard@1.3.9 --silent >/dev/null && tar xzf pretendard-1.3.9.tgz
+          python tools/youtube.py || true   # 채널에 새 팟캐스트가 있으면 그 모임에 붙여요
           FONT_DIR="$PWD/package/dist/public/static" python tools/update.py
+          if [ -n "$(git status --porcelain data/videos_auto.json)" ]; then python tools/build_site.py; fi
           rm -rf package pretendard-1.3.9.tgz
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

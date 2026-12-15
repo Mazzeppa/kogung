@@ -85,6 +85,13 @@ def short_title(b):
 
 def load():
     d = json.load(open(P('data', 'site.json'))); c = json.load(open(P('data', 'content.json')))
+    ap = P('data', 'videos_auto.json')  # tools/youtube.py가 채널에서 찾아 붙인 영상 (손으로 넣은 VIDEO가 먼저)
+    if os.path.exists(ap):
+        V = c.setdefault('VIDEO', {})
+        for no, vs in json.load(open(ap)).items():
+            have = {x[1] for x in V.get(no, [])}
+            V.setdefault(no, []).extend([k, i, []] for k, i in vs if i not in have)
+            V[no].sort(key=lambda x: x[0] != '하이라이트')
     return d, c
 
 
