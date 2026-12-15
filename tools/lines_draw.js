@@ -3,7 +3,7 @@
 // 고른 마음에 맞는 문장을 하나 뽑고, 1080×1350 카드 이미지를 캔버스로 그려 저장·공유해요.
 (()=>{
 const D=__DRAW__,BK=__BOOKS__,BASE='__BASE__';
-const TH=[['위로','위로가 필요해요'],['나','나를 모르겠어요'],['관계','사람이 어려워요'],['일','일이 버거워요'],['삶','사는 게 뭘까요'],['세상','세상이 답답해요'],['글','글이 안 써져요']];
+const TH=[['위로','지쳤어요'],['나','흔들려요'],['관계','외로워요'],['일','버거워요'],['삶','허무해요'],['세상','답답해요'],['글','막막해요']];
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(!D.length)return;
 const SER='"IBM Plex Sans KR","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',SAN='"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -73,16 +73,24 @@ function homeUI(){
   const box=$('tchips'),btn=$('tdraw'),zone=$('tq'),q=$('tquote'),lab=$('tlab'),src=$('tsrc'),sv=$('tsave'),ck=$('cookie');
   if(!box||!btn||!zone||!q)return;
   let th='',cur=null,blob=null,job=0,timer=0;
+  // 하루 세 번까지: 이 기기(브라우저)에 오늘 날짜와 뽑은 횟수를 적어 둬요. 자정이 지나면 다시 세 번.
+  const MAX=3,KEY='kg-draw',day=()=>{const n=new Date();return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()};
+  let mem=0;
+  const used=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.d===day()?Math.max(mem,+v.n||0):mem}catch(e){return mem}};
+  const spend=()=>{mem=used()+1;try{localStorage.setItem(KEY,JSON.stringify({d:day(),n:mem}))}catch(e){}};
+  const meter=()=>{const left=Math.max(0,MAX-used()),done=left<1;$('tleft').textContent=done?'':'남은 쿠키 '+left+'개';
+    $('tmsg').textContent=done?'오늘 쿠키 세 개를 다 깼어요':'마음을 고르고 문장을 뽑아 보세요';
+    btn.disabled=done;$('tpick').classList.toggle('done',done);if(done)btn.querySelector('span').textContent='내일 다시 오세요';return !done};
   btn.insertAdjacentHTML('beforebegin',TH.map(([k,l])=>`<button type="button" class="tc" data-th="${k}" aria-pressed="false">${l}</button>`).join(''));
-  $('tpick').hidden=false;
+  $('tpick').hidden=false;meter();
   const reveal=x=>{cur=x;const b=BK[x.n],l=(TH.find(([k])=>k===th)||[])[1];
     lab.textContent=l?'뽑은 문장 · '+l:'뽑은 문장';
     q.innerHTML=x.t.split(' / ').map(esc).join('<br>');
     if(src){src.dataset.no=x.n;src.textContent=b.t+(x.p?' · '+x.p:'');src.hidden=false}
-    if(sv)sv.hidden=false;btn.querySelector('span').textContent='다시 뽑기';
+    if(sv)sv.hidden=false;btn.querySelector('span').textContent='다시 뽑기';meter();
     zone.classList.remove('cracking');ck.classList.remove('crack');q.classList.remove('in');void q.offsetWidth;q.classList.add('in');
     blob=null;const j=++job;render(x).then(bl=>{if(j===job)blob=bl}).catch(()=>{})};
-  const draw=()=>{const x=pick(th);if(window.gtag)gtag('event','line_draw',{theme:th||'all',again:cur?1:0});
+  const draw=()=>{if(!meter())return;const x=pick(th);spend();btn.disabled=true;if(window.gtag)gtag('event','line_draw',{theme:th||'all',again:cur?1:0});
     clearTimeout(timer);if(!zone.style.minHeight)zone.style.minHeight=zone.offsetHeight+'px'; // 짧은 문장이 나와도 카드가 줄어들지 않게
     if(still()){reveal(x);return}
     zone.classList.add('cracking');ck.classList.remove('crack');void ck.offsetWidth;ck.classList.add('crack');timer=setTimeout(()=>reveal(x),950)};
