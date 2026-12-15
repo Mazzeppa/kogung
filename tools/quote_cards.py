@@ -42,7 +42,18 @@ def tone(h, s, l, sat=None):
 def fit(t):
     """문장 길이에 따라 글자 크기"""
     n = len(t)
-    return 64 if n <= 45 else 56 if n <= 75 else 50 if n <= 110 else 44 if n <= 150 else 38
+    return 76 if n <= 22 else 64 if n <= 45 else 56 if n <= 75 else 50 if n <= 110 else 44 if n <= 150 else 38
+
+
+def breaks(t):
+    """시는 ' / '에서, 짧은 문장은 문장·쉼표 끝에서 줄을 바꿔요. 줄마다 길이를 고르게."""
+    import re
+    if ' / ' in t: parts = t.split(' / ')
+    elif len(t) <= 70:
+        parts = re.split(r'(?<=[.?!])\s+', t)
+        if len(parts) == 1: parts = re.split(r'(?<=,)\s+', t)
+    else: parts = [t]
+    return ''.join(f'<span>{esc(x)}</span>' for x in parts)
 
 
 CSS = f"""
@@ -59,6 +70,7 @@ body{{display:flex;flex-direction:column;padding:96px 96px 84px;font-family:Pret
 .q{{flex:1;display:flex;flex-direction:column;justify-content:center}}
 .q .m{{font-family:'IBM Plex Sans KR';font-weight:600;font-size:150px;line-height:.6;height:70px;color:var(--acc)}}
 .q p{{font-family:'IBM Plex Sans KR';font-weight:500;letter-spacing:-.025em;line-height:1.62;text-wrap:pretty}}
+.q p span{{display:block;text-wrap:balance}}
 .src{{display:flex;align-items:flex-end;gap:30px}}
 .src img{{width:150px;border-radius:4px;box-shadow:0 18px 36px -18px #0009}}
 .src div{{flex:1;min-width:0}}
@@ -79,7 +91,7 @@ def page(style, b, t, pg, cov):
     img = f'<img src="{data_uri(cov)}" alt="">' if cov else ''
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}:root{{{var}}}</style></head><body>
 <div class="brand"><i></i>고궁독서</div>
-<div class="q"><div class="m">“</div><p style="font-size:{fit(t)}px">{esc(t)}</p></div>
+<div class="q"><div class="m">“</div><p style="font-size:{fit(t)}px">{breaks(t)}</p></div>
 <div class="src">{img}<div><b>{esc(title)}</b><span>{esc(meta)}</span></div><small>{HANDLE}</small></div>
 </body></html>"""
 
