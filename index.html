@@ -104,7 +104,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .tday .thero blockquote{margin:8px 0 14px;font-family:'IBM Plex Sans KR',var(--f);font-weight:500;font-size:19px;line-height:1.62;letter-spacing:-.025em}
 .tday .thero .s{color:var(--cs,#cfc6bb)}.tday .thero .s button:hover{color:#fff}.tday .thero button.tsave,.tday .thero button.tsave:hover{color:var(--ca,#ffb08f)}
 .thero+.tpick{margin-top:0;border-top:0}
-.snsl>.spick,.snsl>.tday{grid-column:1/-1}.spick{padding:18px 20px;border-radius:22px;background:var(--panel)}.spick>small{display:block;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--acc)}.spick ul{margin:0;padding:0;list-style:none}.spick li+li{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.spick button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.spick .cv{width:40px}.spick b{display:block;font-size:15px;line-height:1.35}.spick span.au{display:block;margin-top:2px;font-size:13px;color:var(--soft)}.spick span.n{display:block;margin-top:4px;font-size:14px;line-height:1.55;opacity:.8}
+.snsl>.tday{grid-column:1/-1}.spw{padding-top:clamp(24px,4vw,48px)}.spw:has(.spick[hidden]){display:none}.spick{padding:18px 20px;border-radius:22px;background:var(--panel)}.spick>small{display:block;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--acc)}.spick ul{margin:0;padding:0;list-style:none}.spick li+li{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.spick button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.spick .cv{width:40px}.spick b{display:block;font-size:15px;line-height:1.35}.spick span.au{display:block;margin-top:2px;font-size:13px;color:var(--soft)}.spick span.n{display:block;margin-top:4px;font-size:14px;line-height:1.55;opacity:.8}
 .tday .ago2{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tday .ago2:first-child{margin:0;padding:0;border:0}
 .agob{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;width:100%}.agob .cv{width:30px}.agob small{display:block;font-size:12px;font-weight:700;color:var(--soft)}.agob b{display:block;font-size:15px;line-height:1.35}.tday small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
 .tday blockquote{margin:8px 0 10px;font-size:16px;line-height:1.65;letter-spacing:-.01em;text-wrap:pretty}
@@ -133,10 +133,11 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .sns .ar{font-size:24px;font-weight:300}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 /* 넓은 화면: 소개 옆에는 오늘의 문장만 같은 높이로, 계절의 책은 그 아래 세 칸으로 */
-@media(min-width:861px){.about{align-items:stretch;row-gap:clamp(22px,2.6vw,34px)}.about>.txt{grid-column:1;grid-row:1;display:flex;flex-direction:column}.about>.txt .figs{margin-top:auto}.about>.txt>p:nth-last-of-type(1){margin-bottom:28px}.snsl{display:contents}
-.snsl>.tday{grid-column:2;grid-row:1;display:flex;flex-direction:column;--py:clamp(22px,2.4vw,30px);--px:clamp(22px,2.4vw,32px)}.snsl>.tday .thero{flex:1}.snsl>.tday[hidden],.snsl>.spick[hidden]{display:none}
-.snsl>.tday .tq{margin-block:auto;padding:6px 0 10px}.snsl>.tday .thero blockquote{margin:0;font-size:clamp(20px,1.75vw,24px);line-height:1.62}
-.snsl>.spick{grid-column:1/-1;grid-row:2;padding:clamp(20px,2.2vw,28px)}.spick>small{margin-bottom:16px}
+@media(min-width:861px){#about{padding:34px 0 26px}.about{align-items:stretch;row-gap:clamp(22px,2.6vw,34px)}.about>.txt{grid-column:1;grid-row:1;display:flex;flex-direction:column}.about>.txt .figs{margin-top:auto}.about>.txt>p:nth-last-of-type(1){margin-bottom:28px}.snsl{display:contents}
+.snsl>.tday{grid-column:2;grid-row:1;display:flex;flex-direction:column;--py:clamp(18px,1.9vw,24px);--px:clamp(22px,2.4vw,32px)}.snsl>.tday .thero{flex:1}.snsl>.tday[hidden]{display:none}
+.snsl>.tday .tq{margin-block:auto;padding:6px 0 10px}.snsl>.tday .thero blockquote{margin:0;font-size:clamp(19px,1.6vw,22px);line-height:1.6}
+.snsl>.tday .ago2{margin-top:12px;padding-top:10px}.snsl>.tday .agob{grid-template-columns:22px minmax(0,1fr);gap:10px}.snsl>.tday .agob .cv{width:22px}.snsl>.tday .agob>span{display:flex;align-items:baseline;gap:8px;min-width:0}.snsl>.tday .agob small{flex:none}.snsl>.tday .agob b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.spick{padding:clamp(20px,2.2vw,28px)}.spick>small{margin-bottom:16px}
 .spick ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,36px)}.spick li+li{margin-top:0;padding-top:0;border-top:0}
 .spick button{grid-template-columns:52px minmax(0,1fr);gap:14px}.spick .cv{width:52px}}
 @media(max-width:600px){.about .txt p{font-size:16px;margin-top:12px}.figs{display:none}.snsl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.snsl>p{display:none}.sns{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px;border-radius:18px}.sns .i{width:30px;height:30px}.sns b{font-size:14px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sns .d,.sns .ar{display:none}}
@@ -157,7 +158,6 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
     </div>
     <div class="snsl">
       <div class="tday" id="tday" hidden></div>
-      <div class="spick" id="spick" hidden></div>
     </div>
   </div>
 </section>
@@ -196,6 +196,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 </div>
 
 <main>
+<div class="wrap spw"><div class="spick" id="spick" hidden></div></div>
 <style>
 .mems{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
 .mem{display:flex;flex-direction:column;padding:24px;border-radius:22px;background:var(--panel)}
