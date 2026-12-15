@@ -53,7 +53,7 @@ def breaks(t):
         parts = re.split(r'(?<=[.?!])\s+', t)
         if len(parts) == 1: parts = re.split(r'(?<=,)\s+', t)
     else: parts = [t]
-    return ''.join(f'<span>{esc(x)}</span>' for x in parts)
+    return ''.join(f'<span><i>{esc(x)}</i></span>' for x in parts)
 
 
 CSS = f"""
@@ -70,7 +70,7 @@ body{{display:flex;flex-direction:column;padding:96px 96px 84px;font-family:Pret
 .q{{flex:1;display:flex;flex-direction:column;justify-content:center}}
 .q .m{{font-family:'IBM Plex Sans KR';font-weight:600;font-size:150px;line-height:.6;height:70px;color:var(--acc)}}
 .q p{{font-family:'IBM Plex Sans KR';font-weight:500;letter-spacing:-.025em;line-height:1.62;text-wrap:pretty}}
-.q p span{{display:block;text-wrap:balance}}
+.q p span{{display:block;text-wrap:balance}}.q p i{{font-style:normal}}
 .src{{display:flex;align-items:flex-end;gap:30px}}
 .src img{{width:150px;border-radius:4px;box-shadow:0 18px 36px -18px #0009}}
 .src div{{flex:1;min-width:0}}
@@ -80,20 +80,51 @@ body{{display:flex;flex-direction:column;padding:96px 96px 84px;font-family:Pret
 """
 
 
+EXTRA = """
+.top{display:flex;align-items:center;justify-content:space-between}.top small{font-size:24px;font-weight:600;color:var(--soft)}
+/* hero: 표지를 크게, 흐린 표지를 배경으로 */
+body.hero{position:relative;overflow:hidden;align-items:center;text-align:center;padding:84px 96px 80px}
+.hero .bgi{position:absolute;inset:-120px;width:calc(100% + 240px);height:calc(100% + 240px);object-fit:cover;filter:blur(70px) saturate(1.2) brightness(.42);z-index:-1}
+.hero .top{width:100%}
+.hero .big{width:300px;margin:56px 0 0;border-radius:6px;box-shadow:0 40px 80px -30px #000c}
+.hero .q{width:100%;justify-content:center}.hero .q p span{text-wrap:balance}
+.hero .src2 b{font-family:'IBM Plex Sans KR';font-weight:600;font-size:32px}.hero .src2 span{margin-left:12px;font-size:26px;color:var(--soft)}
+.hero .src2 small{display:block;margin-top:14px;font-size:22px;font-weight:600;color:var(--soft)}
+/* underline: 책에 형광펜으로 그은 것처럼 */
+.ul .q p i{background:linear-gradient(transparent 60%,var(--hl) 60%,var(--hl) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 6px;margin:0 -6px}
+.ul .pgn{font-weight:800;font-size:30px;letter-spacing:-.02em;color:var(--acc);margin-bottom:34px}
+"""
+
+
 def page(style, b, t, pg, cov):
     title = b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』'
     meta = ' · '.join(x for x in (b[3], pg) if x)
+    when = f'{b[5]}번째 바퀴 · {int(b[1][:4])}년 {int(b[1][5:7])}월' if b[1] else f'{b[5]}번째 바퀴'
+    cls = ''
     if style == 'paper':
         var = '--bg:#f6f3ec;--ink:#1a1a1a;--soft:#77736b;--acc:#f2511b'
+    elif style == 'underline':
+        var = '--bg:#fbf9f4;--ink:#1d1b18;--soft:#7d786f;--acc:#f2511b;--hl:#ffc9a8'; cls = 'ul'
+    elif style == 'hero':
+        var = '--bg:#151515;--ink:#fbf8f2;--soft:#d9d3c8;--acc:#ff8a5c'; cls = 'hero'
     else:
         h, s = cover_color(cov) if cov else (0.07, 0.1)
         var = f'--bg:{tone(h, s, .19)};--ink:#f7f4ee;--soft:{tone(h, s, .72, .25)};--acc:{tone(h, s, .66, .7)}'
-    img = f'<img src="{data_uri(cov)}" alt="">' if cov else ''
-    return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}:root{{{var}}}</style></head><body>
-<div class="brand"><i></i>고궁독서</div>
-<div class="q"><div class="m">“</div><p style="font-size:{fit(t)}px">{breaks(t)}</p></div>
-<div class="src">{img}<div><b>{esc(title)}</b><span>{esc(meta)}</span></div><small>{HANDLE}</small></div>
-</body></html>"""
+    src = data_uri(cov) if cov else ''
+    img = f'<img src="{src}" alt="">' if cov else ''
+    top = f'<div class="top"><div class="brand"><i></i>고궁독서</div><small>{esc(when)}</small></div>'
+    if style == 'hero':
+        body = (f'<img class="bgi" src="{src}" alt="">{top}<img class="big" src="{src}" alt="">'
+                f'<div class="q"><p style="font-size:{min(fit(t), 54)}px">{breaks(t)}</p></div>'
+                f'<div class="src2"><b>{esc(title)}</b><span>{esc(meta)}</span><small>{HANDLE}</small></div>')
+    elif style == 'underline':
+        body = (f'{top}<div class="q">' + (f'<div class="pgn">{esc(pg)}</div>' if pg else '')
+                + f'<p style="font-size:{fit(t)}px">{breaks(t)}</p></div>'
+                f'<div class="src">{img}<div><b>{esc(title)}</b><span>{esc(b[3])}</span></div><small>{HANDLE}</small></div>')
+    else:
+        body = (f'{top}<div class="q"><div class="m">“</div><p style="font-size:{fit(t)}px">{breaks(t)}</p></div>'
+                f'<div class="src">{img}<div><b>{esc(title)}</b><span>{esc(meta)}</span></div><small>{HANDLE}</small></div>')
+    return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}{EXTRA}:root{{{var}}}</style></head><body class="{cls}">{body}</body></html>"""
 
 
 async def render(jobs, out):
@@ -111,7 +142,7 @@ async def render(jobs, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--style', default='paper', choices=['paper', 'cover'])
+    ap.add_argument('--style', default='paper', choices=['paper', 'cover', 'hero', 'underline'])
     ap.add_argument('--only', default='')
     ap.add_argument('--out', default=os.path.join(ROOT, '_cards'))
     a = ap.parse_args()
