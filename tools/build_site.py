@@ -48,6 +48,26 @@ def years_running(as_of):
     return y - 2012 + (1 if m >= 4 else 0)
 
 
+def ways_by_book(c):
+    """책 번호 -> [(방식 id, 이름)] — content.json의 WAYS에서"""
+    m = {}
+    for w in c.get('WAYS', []):
+        for n in w['books']: m.setdefault(n, []).append((w['id'], w['name']))
+    return m
+
+
+def links_by_book(c):
+    """책 번호 -> [(다른 책 번호, 이 책 페이지에 쓸 말)] — content.json의 LINKS(앞 책, 뒤 책, 앞 말, 뒤 말)에서"""
+    m = {}
+    for a, b, ta, tb in c.get('LINKS', []):
+        m.setdefault(a, []).append((b, ta)); m.setdefault(b, []).append((a, tb))
+    return m
+
+
+def short_title(b):
+    return re.sub(r'^.+? 읽기 · ', '', b[2])
+
+
 def load():
     d = json.load(open(P('data', 'site.json'))); c = json.load(open(P('data', 'content.json')))
     return d, c
@@ -65,8 +85,8 @@ def build_index(d, c, read, season):
     extra = open(P('tools', 'head_extra.html')).read() if os.path.exists(P('tools', 'head_extra.html')) else ''
     data = {k: d[k] for k in ('B', 'R', 'asOf', 'C', 'S', 'K')}
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY'])).replace('__LINES__', js(c.get('LINES', {})))
-           .replace('__TOPIC__', js(c['TOPIC'])).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
-           .replace('__YEARS__', str(years_running(d['asOf'])))
+           .replace('__TOPIC__', js(c['TOPIC'])).replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
+           .replace('__YEARS__', str(years_running(d['asOf']))).replace('__WAYS_KO__', KO_NUM[len(c.get('WAYS', []))])
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra + GA + '\n')
            .replace('__Y24NOTE__', f'<p class="adf">{AD_FOOT}</p>' if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
     assert '__' + 'DATA__' not in out
@@ -93,6 +113,9 @@ ul.ln{list-style:none;margin:0;padding:0;display:grid;gap:14px}ul.ln li{padding:
 .muted{color:var(--soft)}.note{font-size:14px;color:var(--soft)}
 .v{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 60px}.acts a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line)}.acts a.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ch li>span{display:inline-flex;min-height:36px;align-items:center;padding:0 14px;border-radius:999px;background:var(--panel);font-size:14px}
+ul.lk{list-style:none;margin:0;padding:0;display:grid;gap:12px}ul.lk li{display:grid;gap:2px}ul.lk a{font-weight:600;text-decoration:none}ul.lk a:hover{color:var(--acc)}ul.lk span{font-size:14px;color:var(--soft)}
+dd a{color:var(--acc);text-decoration:none}dd a+a::before{content:' · ';color:var(--soft)}
 .acts a.y24b img{display:block;width:22px;height:22px;margin-right:8px;border-radius:6px}
 .adf{margin:16px 0 0;font-size:11.5px;line-height:1.6;opacity:.85}
 footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer a{margin-right:14px}
@@ -113,6 +136,8 @@ def book_page(b, d, c, season_of, done):
     elif R: desc += f" 멤버 한줄평: “{R[0]}”"
     desc = desc if len(desc) <= 150 else desc[:148] + '…'
     f = [('모임', when), ('바퀴', f'{b[5]}번째' + (' · 번외' if b[6] else '')), ('분야', b[4]), ('출판사', (b[11] + (f' · {b[12]}년 판' if b[12] else '')) if b[11] else '')]
+    W = ways_by_book(c).get(no) or []; LK = links_by_book(c).get(no) or []; FM = c.get('FILM', {}).get(str(no)) or []
+    by = {x[0]: x for x in d['B'] if x[2]}
     secs = []
     talk = f'id="talk-{no}"' in open(P('tools', 'template.html')).read()
     if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p>' + (f'<p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p>' if talk else '') + '</section>')
@@ -131,6 +156,8 @@ def book_page(b, d, c, season_of, done):
     if b[8]: secs.append(f'<section><h2>모임 총평</h2><p>“{esc(b[8])}”</p></section>')
     if R: secs.append('<section><h2>멤버 한줄평</h2><ul class="q">' + ''.join(f'<li>“{esc(r)}”</li>' for r in R) + '</ul></section>')
     if L: secs.append('<section><h2>간직하고 싶은 문장</h2><ul class="ln">' + ''.join(f'<li>{esc(t)}' + (f'<small>{esc(s)}</small>' if s else '') + '</li>' for t, s in L) + '</ul></section>')
+    if FM: secs.append('<section><h2>함께 떠올린 영화·드라마</h2><ul class="ch">' + ''.join(f'<li><span>〈{esc(x)}〉</span></li>' for x in FM) + '</ul></section>')
+    if LK: secs.append('<section><h2>책에서 책으로</h2><ul class="lk">' + ''.join(f'<li><a href="/b/{m}/">{esc(by[m][2] if " 읽기 · " in by[m][2] else "『" + by[m][2] + "』")} · {by[m][1][:4]}</a><span>{esc(t)}</span></li>' for m, t in LK if m in by) + '</ul></section>')
     if not (story or video or b[8] or R or L or (T and T.get('books'))):
         secs.append(f'<p class="muted">{"이 모임의 이야기는 아직 기록되지 않았어요. 기록이 쌓이면 여기에 채워 둘게요." if done(b) else "아직 읽기 전이에요. 모임이 끝나면 이야기를 채워 둘게요."}</p>')
     ld = {'@context': 'https://schema.org', '@type': 'Book', 'name': short, 'url': f'{SITE}/b/{no}/'}
@@ -167,7 +194,7 @@ def book_page(b, d, c, season_of, done):
 <header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/#book-{no}">책장에서 보기 →</a></div></header>
 <main class="w">
 <div class="hero">{f'<img src="{img}" alt="『{esc(short)}』 표지" width="240">' if img else '<span></span>'}<div>{f'<p class="kick">{esc(b[7])}</p>' if b[7] else ''}<h1>{esc(title)}</h1>{f'<p class="au">{esc(b[3])}</p>' if b[3] else ''}</div></div>
-<dl>{''.join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in f if v)}</dl>
+<dl>{''.join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in f if v)}{('<div><dt>이날의 방식</dt><dd>' + ''.join(f'<a href="/ways/#{i}">{esc(n)}</a>' for i, n in W) + '</dd></div>') if W else ''}</dl>
 {''.join(secs)}
 <div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<a class="y24b" href="{esc(yu)}" target="_blank" rel="{"sponsored noopener" if ya else "noopener"}" ><img src="/yes24-icon.png" alt="" width="22" height="22">예스24에서 보기</a>' if yu else ''}</div>
 </main>
@@ -238,6 +265,14 @@ def anniversary_page(d, c, read, season, done):
             f'<li><b>『{esc(short(bs[0]))}』</b><span class="t">' + ' → '.join(f'<a href="/b/{b[0]}/">{b[1][:4]}년</a>' for b in sorted(bs, key=lambda x: x[0])) + '</span></li>' for bs in sorted(again, key=lambda bs: min(b[0] for b in bs))) + '</ul></section>')
     sec.append('<section><h2>바퀴마다 바꿔 온 책 고르는 방법</h2><ol class="ways">' + ''.join(
         f'<li><span class="s">{sn}번째 바퀴</span><b>{esc(w)}</b><span class="d">{y1}{"" if y1 == y2 else "–" + y2}</span></li>' for sn, y1, y2, w in seasons) + '</ol></section>')
+    RC = c.get('RECORD')
+    if RC:
+        mx = max(RC['posts'].values())
+        sec.append('<section><h2>기록해 온 방법</h2><p>처음엔 글을 써 와서 모였고, 지금은 녹음을 다듬어 팟캐스트로 남겨요. 기록하는 방법도 바퀴마다 조금씩 바뀌었어요.</p>'
+                   '<ol class="rec">' + ''.join(f'<li><span class="y">{esc(y)}</span><b>{esc(t)}</b><span class="t">{esc(x)}</span></li>' for y, t, x in RC['steps']) + '</ol>'
+                   '<h3 class="rh">카페에 남은 글, 해마다</h3><ul class="pb">' + ''.join(f'<li><span>{y}</span><i style="width:{max(2, round(v / mx * 100))}%"></i><b>{v}편</b></li>' for y, v in RC['posts'].items()) + '</ul>'
+                   '<p class="note">2012년 4월부터 2020년 7월까지 카페 게시판에 남은 책 이야기 글을 셌어요. 같은 글은 한 번만 셌어요.</p>'
+                   '<p class="go"><a href="/ways/">고궁독서가 책을 읽는 ' + KO_NUM[len(c.get('WAYS', []))] + ' 가지 방법 →</a><a href="/lines/">간직하고 싶은 문장 →</a></p></section>')
     sec.append('<section><h2>고궁독서의 시작</h2><p>고궁독서는 상상마당 카페에서 옮겨 와 2012년 4월 11일 『나 건축가 안도 다다오』로 첫 모임을 열었어요. '
                '반장과 총무를 두고, 모임 전날 밤이나 당일 카페 게시판에 책 이야기를 써 올린 뒤 만났어요. 첫해 열두 권에 남은 글만 서른아홉 편이에요.</p>'
                '<ul class="shelf">' + ''.join(f'<li><a href="/b/{b[0]}/" title="『{esc(short(b))}』">{cov(b, 64)}</a></li>' for b in first) + '</ul></section>')
@@ -249,6 +284,9 @@ def anniversary_page(d, c, read, season, done):
 .marks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}.marks a{display:grid;gap:4px;text-decoration:none}.marks img{width:96px;border-radius:3px;box-shadow:0 8px 20px -12px #0009}.marks .o{font-size:13px;font-weight:700;color:var(--acc)}.marks .d{font-size:13px;color:var(--soft)}
 .auth{list-style:none;margin:0;padding:0;display:grid;gap:8px}.auth li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}.auth .n{color:var(--acc);font-weight:700}.auth .t{font-size:14px;color:var(--soft)}.auth .t a{color:inherit}
 .ways{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ways li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.ways .s,.ways .d{font-size:14px;color:var(--soft)}
+.rec{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}.rec li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}.rec .y{grid-row:span 2;color:var(--acc);font-weight:700}.rec .t{font-size:14px;color:var(--soft)}
+.rh{margin:26px 0 10px;font-size:16px}.pb{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pb li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}.pb i{display:block;height:12px;border-radius:3px;background:var(--acc)}.pb span{color:var(--soft)}.pb b{font-weight:600}
+.go{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-weight:600}.go a{color:var(--acc);text-decoration:none}
 .shelf{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.shelf img{width:64px;border-radius:2px;display:block}
 @media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.auth li{grid-template-columns:auto minmax(0,1fr)}.auth .t{grid-column:1/-1}.ways li{grid-template-columns:92px minmax(0,1fr)}.ways .d{grid-column:2}}"""
     return f"""<!DOCTYPE html>
@@ -289,6 +327,96 @@ def anniversary_page(d, c, read, season, done):
 """
 
 
+def shell(path, title, desc, css, body, script=''):
+    """새 페이지(/lines/, /ways/)의 공통 틀 — 책 페이지와 같은 머리·꼬리"""
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)} · 고궁독서</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}{path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="고궁독서">
+<meta property="og:title" content="{esc(title)} · 고궁독서">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2511b">
+{GA}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>{CSS}{css}</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/">책장 전체 보기 →</a></div></header>
+<main class="w">
+{body}
+<div class="acts"><a class="p" href="/">고궁독서 책장 보기</a><a href="/lines/">간직하고 싶은 문장</a><a href="/ways/">책을 읽는 방법</a><a href="/15/">고궁독서 15년</a></div>
+</main>
+<footer><div class="w"><p>고궁독서 · 2012년부터 같은 책을 읽고 이야기하는 독서모임</p><a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener">Instagram</a></div></footer>
+{script}
+</body>
+</html>
+"""
+
+
+PAGE_CSS = """
+.ph{padding:48px 0 10px}.ph .k{margin:0 0 8px;color:var(--acc);font-weight:700}.ph p{margin:12px 0 0;font-size:17px;text-wrap:pretty}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}.toc a{display:inline-flex;min-height:38px;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;text-decoration:none}
+.bk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px;padding:26px 0;border-top:1px solid var(--line)}.bk>a img{width:64px;border-radius:2px;box-shadow:0 8px 18px -12px #0009;display:block}
+.bk h2{margin:0;font-size:18px}.bk h2 a{text-decoration:none}.bk h2 a:hover{color:var(--acc)}.bk h2 span{margin-left:6px;font-size:14px;font-weight:500;color:var(--soft)}.bk ul.ln{margin-top:12px}.bk>div{min-width:0}
+ul.ln li.hit{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:0 8px 8px 0;transition:background .3s}
+button.pick{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+.wy{padding:26px 0;border-top:1px solid var(--line);scroll-margin-top:80px}.wy h2{display:flex;gap:10px;align-items:baseline}.wy h2 .n{font-size:14px;color:var(--acc)}.wy p{margin:0}
+.wy ul.ch{margin-top:12px}.wy ul.ch a span{margin-left:6px;color:var(--soft)}.wy .more{margin-top:10px;font-size:15px;font-weight:600}.wy .more a{color:var(--acc);text-decoration:none}
+@media(max-width:560px){.bk{grid-template-columns:48px minmax(0,1fr);gap:4px 14px}.bk>a img{width:48px}}"""
+
+
+def lines_page(d, c, done):
+    """/lines/ — 간직하고 싶은 문장 모음 (책마다 모아, 최근 모임부터)"""
+    by = {b[0]: b for b in d['B'] if b[2]}
+    L = [(int(k), v) for k, v in c.get('LINES', {}).items() if v and int(k) in by and done(by[int(k)])]
+    L.sort(key=lambda x: -x[0])
+    n = sum(len(v) for _, v in L)
+    cov = lambda b: (f'<img src="/covers/{b[0]}.jpg" alt="" width="64" loading="lazy">' if b[0] in d['C'] else '<span></span>')
+    body = (f'<div class="ph"><p class="k">간직하고 싶은 문장</p><h1>함께 읽은 책에서 옮겨 적은 문장 {n}개</h1>'
+            f'<p>모임마다 멤버들이 마음에 남은 문장을 옮겨 적었어요. 책에 실린 문장만, 쪽수와 함께 {len(L)}권에서 모았어요. 책 제목을 누르면 그 모임의 기록이 열려요.</p>'
+            '<button class="pick" id="pick" type="button">아무 문장이나 하나 보기</button></div>')
+    for no, v in L:
+        b = by[no]; t = esc(b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』')
+        body += (f'<section class="bk" id="b{no}"><a href="/b/{no}/" aria-hidden="true" tabindex="-1">{cov(b)}</a><div><h2><a href="/b/{no}/">{t}</a><span>{b[1][:4]}</span></h2>'
+                 '<ul class="ln">' + ''.join(f'<li>{esc(x)}' + (f'<small>{esc(sp)}</small>' if sp else '') + '</li>' for x, sp in v) + '</ul></div></section>')
+    script = ("<script>(()=>{const ls=[...document.querySelectorAll('ul.ln li')];let last;document.getElementById('pick').addEventListener('click',()=>{"
+              "if(last)last.classList.remove('hit');let i;do{i=Math.floor(Math.random()*ls.length)}while(ls.length>1&&ls[i]===last);last=ls[i];"
+              "last.classList.add('hit');last.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})})();</script>")
+    desc = f'고궁독서가 함께 읽은 {len(L)}권에서 멤버들이 옮겨 적은 문장 {n}개. 책에 실린 문장만 쪽수와 함께 모았어요.'
+    return shell('/lines/', '간직하고 싶은 문장', desc, PAGE_CSS, body, script)
+
+
+KO_NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무']
+
+
+def ways_page(d, c, done):
+    """/ways/ — 고궁독서가 책을 읽는 방법 (카페 글과 모임 기록에서 찾은 것)"""
+    by = {b[0]: b for b in d['B'] if b[2]}
+    W = c.get('WAYS', [])
+    k = KO_NUM[len(W)] if len(W) < len(KO_NUM) else str(len(W))
+    body = (f'<div class="ph"><p class="k">책을 읽는 방법</p><h1>고궁독서가 책을 읽는 {k} 가지 방법</h1>'
+            '<p>같은 책을 읽고 이야기하는 데에도 여러 길이 있었어요. 2012년부터 카페에 남은 글과 모임 기록에서, 실제로 해 본 방법만 모았어요. 책 제목을 누르면 그 모임의 기록이 열려요.</p>'
+            '<ul class="toc">' + ''.join(f'<li><a href="#{w["id"]}">{esc(w["name"])}</a></li>' for w in W) + '</ul></div>')
+    for i, w in enumerate(W, 1):
+        bs = [by[n] for n in w['books'] if n in by]
+        body += (f'<section class="wy" id="{w["id"]}"><h2><span class="n">{i:02d}</span>{esc(w["name"])}</h2><p>{esc(w["desc"])}</p>'
+                 '<ul class="ch">' + ''.join(f'<li><a href="/b/{b[0]}/">{esc(b[2] if " 읽기 · " in b[2] else "『" + b[2] + "』")}<span>{b[1][:4]}</span></a></li>' for b in bs) + '</ul>'
+                 + (f'<p class="more"><a href="{w["more"][0]}">{esc(w["more"][1])} →</a></p>' if w.get('more') else '') + '</section>')
+    desc = f'글을 써 와서 모이기부터 퀴즈, 가상 캐스팅, 책 들고 떠나기까지. 고궁독서가 2012년부터 실제로 해 본 {k} 가지 읽는 방법.'
+    return shell('/ways/', '고궁독서가 책을 읽는 방법', desc, PAGE_CSS, body)
+
+
 def main():
     import art
     d, c = load(); season, done = facts(d)
@@ -316,7 +444,9 @@ def main():
     json.dump(H, open(hpath, 'w'), indent=0, sort_keys=True)
     os.makedirs(P('15'), exist_ok=True)
     open(P('15', 'index.html'), 'w').write(anniversary_page(d, c, read, season, done))
-    urls = [f'{SITE}/', f'{SITE}/15/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
+    for sub, fn in (('lines', lines_page), ('ways', ways_page)):
+        os.makedirs(P(sub), exist_ok=True); open(P(sub, 'index.html'), 'w').write(fn(d, c, done))
+    urls = [f'{SITE}/', f'{SITE}/15/', f'{SITE}/lines/', f'{SITE}/ways/'] + [f'{SITE}/b/{b[0]}/' for b in titled]
     open(P('sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                        + ''.join(f'<url><loc>{u}</loc><lastmod>{d["asOf"]}</lastmod></url>\n' for u in urls) + '</urlset>\n')
     open(P('robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
