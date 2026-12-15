@@ -28,7 +28,7 @@ GA = ("<script>if(/(^|\\.)kogung\\.com$/.test(location.hostname)){var g=document
 
 
 # 따로 열리는 페이지(문장·읽는 법·15년)도 첫 페이지와 같은 메뉴
-# 따로 뜨는 페이지(문장·질문·15년)를 메뉴에 보일지. 지금은 숨김 — 페이지와 주소는 그대로 살아 있어요. 다시 보이려면 True로.
+# 따로 뜨는 페이지(문장·질문·15년)를 메뉴와 본문 링크에 보일지. 지금은 숨김 — 페이지와 주소는 그대로 살아 있어요. 다시 보이려면 True로.
 MENU_PAGES = False
 PAGE_ITEMS = [('/lines/', '문장'), ('/ask/', '질문'), ('/15/', '15년')]
 NAV_ITEMS = [('/#about', '소개'), ('/#members', '멤버'), ('/#now', '이번 바퀴'), ('/#talk', '이야기'), ('/#records', '기록')] + ([None] + PAGE_ITEMS if MENU_PAGES else [])
@@ -112,7 +112,8 @@ def build_index(d, c, read, season):
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY'])).replace('__LINES__', js(c.get('LINES', {})))
            .replace('__TOPIC__', js(c['TOPIC'])).replace('__SEASONPICK__', js(c.get('SEASON', {}))).replace('__ASK__', js(c.get('ASK', {})))
             .replace('__XNAV__', '<span class="sep" aria-hidden="true"></span>' + ''.join(f'<a href="{h.strip("/")}/">{t}</a>' for h, t in PAGE_ITEMS) if MENU_PAGES else '')
-            .replace('__SOCBP__', '1020' if MENU_PAGES else '760').replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
+            .replace('__SOCBP__', '1020' if MENU_PAGES else '760').replace('__PAGES__', 'true' if MENU_PAGES else 'false')
+            .replace('__GO15__', f'      <p class="go15"><a href="15/">고궁독서 15년, 숫자로 보기 →</a><a href="15/#ways">책을 읽는 {KO_NUM[len(c.get("WAYS", []))]} 가지 방법 →</a></p>\n' if MENU_PAGES else '').replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf']))).replace('__WAYS_KO__', KO_NUM[len(c.get('WAYS', []))])
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra + GA + '\n')
            .replace('__Y24NOTE__', f'<p class="adf">{AD_FOOT}</p>' if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
@@ -144,7 +145,7 @@ ul.ln{list-style:none;margin:0;padding:0;display:grid;gap:14px}ul.ln li{padding:
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 60px}.acts a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line)}.acts a.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ch li>span{display:inline-flex;min-height:36px;align-items:center;padding:0 14px;border-radius:999px;background:var(--panel);font-size:14px}
 ul.lk{list-style:none;margin:0;padding:0;display:grid;gap:12px}ul.lk li{display:grid;gap:2px}ul.lk a{font-weight:600;text-decoration:none}ul.lk a:hover{color:var(--acc)}ul.lk span{font-size:14px;color:var(--soft)}
-dd a{color:var(--acc);text-decoration:none}dd a+a::before{content:' · ';color:var(--soft)}
+dd a{color:var(--acc);text-decoration:none}dd a+a::before{content:' · ';color:var(--soft)}dd span+span::before{content:' · ';color:var(--soft)}
 .acts a.y24b img{display:block;width:22px;height:22px;margin-right:8px;border-radius:6px}
 .adf{margin:16px 0 0;font-size:11.5px;line-height:1.6;opacity:.85}
 footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer a{margin-right:14px}
@@ -185,7 +186,7 @@ def book_page(b, d, c, season_of, done):
     if story: secs.append(f'<section><h2>함께 나눈 이야기</h2><p>{esc(story)}</p>' + (f'<p><a href="/#talk-{no}">이날의 이야기 전체 보기</a></p>' if talk else '') + '</section>')
     if A: secs.append('<section id="ask"><h2>독서모임 질문</h2><ol class="ask">' + ''.join(f'<li>{esc(q)}</li>' for q in A) + '</ol>'
                       f'<button class="cpy" type="button" data-copy="{esc(ask_text(b, A))}">질문 복사하기</button>'
-                      '<p class="note">고궁독서가 이 책으로 나눈 이야기에서 뽑은 질문이에요. 모임에서 자유롭게 가져다 쓰세요. <a href="/ask/">다른 책의 질문 보기</a></p></section>')
+                      '<p class="note">고궁독서가 이 책으로 나눈 이야기에서 뽑은 질문이에요. 모임에서 자유롭게 가져다 쓰세요.' + (' <a href="/ask/">다른 책의 질문 보기</a>' if MENU_PAGES else '') + '</p></section>')
     if video:
         v = video[0][1]
         secs.append(f'<section><h2>독서모임 팟캐스트</h2><div class="v"><iframe src="https://www.youtube.com/embed/{v}?rel=0" title="고궁독서 독서모임 팟캐스트 {esc(short)}" loading="lazy" '
@@ -239,7 +240,7 @@ def book_page(b, d, c, season_of, done):
 <header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/#book-{no}">책장에서 보기 →</a></div></header>
 <main class="w">
 <div class="hero">{f'<img src="{img}" alt="『{esc(short)}』 표지" width="240">' if img else '<span></span>'}<div>{f'<p class="kick">{esc(b[7])}</p>' if b[7] else ''}<h1>{esc(title)}</h1>{f'<p class="au">{esc(b[3])}</p>' if b[3] else ''}</div></div>
-<dl>{''.join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in f if v)}{('<div><dt>이날의 방식</dt><dd>' + ''.join(f'<a href="/15/#{i}">{esc(n)}</a>' for i, n in W) + '</dd></div>') if W else ''}</dl>
+<dl>{''.join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in f if v)}{('<div><dt>이날의 방식</dt><dd>' + ''.join(f'<a href="/15/#{i}">{esc(n)}</a>' if MENU_PAGES else f'<span>{esc(n)}</span>' for i, n in W) + '</dd></div>') if W else ''}</dl>
 {''.join(secs)}
 <div class="acts"><a class="p" href="/#book-{no}">고궁독서 책장에서 보기</a>{f'<a class="y24b" href="{esc(yu)}" target="_blank" rel="{"sponsored noopener" if ya else "noopener"}" ><img src="/yes24-icon.png" alt="" width="22" height="22">예스24에서 보기</a>' if yu else ''}</div>
 </main>

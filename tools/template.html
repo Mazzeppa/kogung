@@ -139,8 +139,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
       <h1>책을 같이 읽고, 삶을 나눕니다.</h1>
       <p>한 달에 한 번쯤 모여 같은 책을 두고 이야기합니다.<br>호스트는 돌아가며 맡고, 가끔은 책을 들고 나들이를 떠나기도 합니다.</p>
       <p>그동안 __READ__권이 책장에 쌓였고, 지금은 __SEASON_KO__ 번째 바퀴를 돌고 있습니다.<br>독서모임 팟캐스트는 유튜브에서 들을 수 있고, 인스타그램에는 함께 읽은 책과 모임 소식을 남기고 있습니다.</p>
-      <p class="go15"><a href="15/">고궁독서 15년, 숫자로 보기 →</a><a href="15/#ways">책을 읽는 __WAYS_KO__ 가지 방법 →</a></p>
-      <dl class="figs">
+__GO15__      <dl class="figs">
         <div><dt>함께 읽은 책</dt><dd>__READ__</dd></div>
         <div><dt>바퀴</dt><dd>__SEASON__</dd></div>
         <div><dt>첫 모임</dt><dd>2012</dd></div>
@@ -473,7 +472,7 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
 .also span{margin-left:4px;color:var(--soft)}
 .fl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.fl li{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--panel);font-size:14px}
 .lk{list-style:none;margin:0;padding:0;display:grid;gap:12px}.lk button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.lk button:hover{color:var(--acc)}.lk span{margin-left:6px;font-weight:500;color:var(--soft)}.lk p{margin:2px 0 0;font-size:14px;color:var(--soft)}
-.dway a{color:var(--acc);text-decoration:none}.dway a+a::before{content:' · ';color:var(--soft)}
+.dway a{color:var(--acc);text-decoration:none}.dway a+a::before{content:' · ';color:var(--soft)}.dway span+span::before{content:' · ';color:var(--soft)}
 .empty{margin:24px 0 8px;color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts .kb{margin:0}
 .shr{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:600}.shr svg{width:18px;height:18px}
@@ -513,6 +512,7 @@ const LINES=__LINES__;
 const TOPIC=__TOPIC__;
 const SEASONPICK=__SEASONPICK__;
 const ASK=__ASK__;
+const PAGES=__PAGES__; // 문장·질문·15년 페이지로 가는 링크를 보일지 (build_site.py MENU_PAGES)
 const FILM=__FILM__;
 const LINKS=__LINKS__;
 const WAYN=__WAYN__;
@@ -628,9 +628,9 @@ function show(no){
   const T=TOPIC[no];
   pn.innerHTML=`<button class="x" id="x" type="button" aria-label="닫기">×</button>
   <div class="dh">${cover(b)}<div>${b.theme?`<p class="kick">${esc(b.theme)}</p>`:''}<h2 id="dt">${esc(b.title)}</h2>${b.author?`<p class="da">${esc(b.author)}</p>`:''}</div></div>
-  <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${WAYN[no]?`<div><dt>이날의 방식</dt><dd class="dway">${WAYN[no].map(([i,n])=>`<a href="15/#${i}">${esc(n)}</a>`).join('')}</dd></div>`:''}</dl>
+  <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${WAYN[no]?`<div><dt>이날의 방식</dt><dd class="dway">${WAYN[no].map(([i,n])=>PAGES?`<a href="15/#${i}">${esc(n)}</a>`:`<span>${esc(n)}</span>`).join('')}</dd></div>`:''}</dl>
   ${STORY[no]?`<div class="dsec"><h3>함께 나눈 이야기</h3><p>${esc(STORY[no])}</p>${$('talk-'+no)?`<a class="more" href="#talk-${no}">이날의 이야기 전체 보기</a>`:''}</div>`:''}
-  ${ASK[no]?`<div class="dsec"><h3>독서모임 질문</h3><ol class="askl">${ASK[no].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="askn">고궁독서가 이 책으로 나눈 이야기에서 뽑은 질문이에요. <a href="ask/">다른 책의 질문 보기</a></p><button class="cpy" type="button" data-ask="${no}">질문 복사하기</button></div>`:''}
+  ${ASK[no]?`<div class="dsec"><h3>독서모임 질문</h3><ol class="askl">${ASK[no].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="askn">고궁독서가 이 책으로 나눈 이야기에서 뽑은 질문이에요.${PAGES?' <a href="ask/">다른 책의 질문 보기</a>':''}</p><button class="cpy" type="button" data-ask="${no}">질문 복사하기</button></div>`:''}
   ${T?`<div class="dsec">${T.books?`<h3>이날 가져온 책</h3><p>${esc(T.q)}</p><ul class="tbooks">${T.books.map(t=>`<li>『${esc(t)}』</li>`).join('')}</ul>`:''}<p class="tnote">${esc(T.note)}</p></div>`:''}
   ${b.sum?`<div class="dsec"><h3>모임 총평</h3><p class="qt2">“${esc(b.sum)}”</p></div>`:''}
   ${R[no]?`<div class="dsec"><h3>멤버 한줄평</h3><ul class="qs">${R[no].map(t=>`<li>“${esc(t)}”</li>`).join('')}</ul></div>`:''}
@@ -704,9 +704,9 @@ let AGO='';
 // 오늘의 문장: ‘간직하고 싶은 문장’ 가운데 날마다 하나 (짧은 문장에서 고르고, 같은 날엔 누구에게나 같은 문장)
 (()=>{const pool=[];for(const [k,v] of Object.entries(LINES)){const b=byNo.get(+k);if(!b||!done(b))continue;v.forEach(([t,p])=>{if(t.length<=130)pool.push({b,t,p})})}
 if(!pool.length&&!AGO)return;pool.sort((x,y)=>hash(x.t)-hash(y.t));const n=new Date(),day=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5),x=pool.length?pool[day%pool.length]:null,el=$('tday');
-el.innerHTML=(x?`<small>오늘의 문장</small><blockquote>${esc(x.t)}</blockquote><div class="s"><button type="button" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><a href="lines/#draw">문장 뽑기 →</a></div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
+el.innerHTML=(x?`<small>오늘의 문장</small><blockquote>${esc(x.t)}</blockquote><div class="s"><button type="button" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button>${PAGES?'<a href="lines/#draw">문장 뽑기 →</a>':''}</div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
 // 15주년(2027년 4월 11일) 한 달 전부터 4월 말까지 첫 화면 알림
-(()=>{const now=new Date(),t=new Date(2027,3,11),n=Math.ceil((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(n>30||n<-19)return;const a=$('ann');
+(()=>{const now=new Date(),t=new Date(2027,3,11),n=Math.ceil((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(!PAGES||n>30||n<-19)return;const a=$('ann');
   a.innerHTML=`<span>${n>0?`고궁독서 15주년까지 D-${n}`:n===0?'오늘, 고궁독서 15주년이에요':'고궁독서가 15주년을 맞았어요'}</span><span>15년 이야기 보기 →</span>`;a.hidden=false})();
 // 맨 위로: 떠 있는 버튼과 로고
 const tt=$('totop'),nl=$('links');
