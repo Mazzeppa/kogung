@@ -96,7 +96,14 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .about .txt p+p{margin-top:12px}
 .about .txt .go15{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:15px;font-weight:600}.go15 a{color:var(--acc);text-decoration:none}
 .ann[hidden],.ago[hidden],.tday[hidden]{display:none}
-.tday{padding:18px 20px;border-radius:22px;background:var(--panel)}
+.tday{--py:18px;--px:20px;padding:var(--py) var(--px);border-radius:22px;background:var(--panel);overflow:hidden}
+/* 오늘의 문장: 그 책 표지에서 딴 짙은 색 바탕에 큰 글씨로 (색은 문장 뽑기 스크립트가 책마다 넣어요) */
+.thero{display:flex;flex-direction:column;margin:calc(var(--py)*-1) calc(var(--px)*-1) 0;padding:calc(var(--py) + 4px) var(--px) 16px;background:var(--cb,#2b2622);color:#f7f4ee;transition:background-color .5s}
+.tday .thero small{color:var(--ca,#ffb08f)}
+.thero .tm{display:block;height:24px;margin-top:12px;font-family:'IBM Plex Sans KR',serif;font-weight:600;font-size:54px;line-height:.62;color:var(--ca,#ffb08f)}
+.tday .thero blockquote{margin:8px 0 14px;font-family:'IBM Plex Sans KR',var(--f);font-weight:500;font-size:19px;line-height:1.62;letter-spacing:-.025em}
+.tday .thero .s{color:var(--cs,#cfc6bb)}.tday .thero .s button:hover{color:#fff}.tday .thero button.tsave,.tday .thero button.tsave:hover{color:var(--ca,#ffb08f)}
+.thero+.tpick{margin-top:0;border-top:0}
 .snsl>.spick,.snsl>.tday{grid-column:1/-1}.spick{padding:18px 20px;border-radius:22px;background:var(--panel)}.spick>small{display:block;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--acc)}.spick ul{margin:0;padding:0;list-style:none}.spick li+li{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.spick button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.spick .cv{width:40px}.spick b{display:block;font-size:15px;line-height:1.35}.spick span.au{display:block;margin-top:2px;font-size:13px;color:var(--soft)}.spick span.n{display:block;margin-top:4px;font-size:14px;line-height:1.55;opacity:.8}
 .tday .ago2{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tday .ago2:first-child{margin:0;padding:0;border:0}
 .agob{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;width:100%}.agob .cv{width:30px}.agob small{display:block;font-size:12px;font-weight:700;color:var(--soft)}.agob b{display:block;font-size:15px;line-height:1.35}.tday small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
@@ -127,8 +134,8 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 /* 넓은 화면: 소개 옆에는 오늘의 문장만 같은 높이로, 계절의 책은 그 아래 세 칸으로 */
 @media(min-width:861px){.about{align-items:stretch;row-gap:clamp(22px,2.6vw,34px)}.about>.txt{grid-column:1;grid-row:1;display:flex;flex-direction:column}.about>.txt .figs{margin-top:auto}.about>.txt>p:nth-last-of-type(1){margin-bottom:28px}.snsl{display:contents}
-.snsl>.tday{grid-column:2;grid-row:1;display:flex;flex-direction:column;padding:clamp(22px,2.4vw,32px)}.snsl>.tday[hidden],.snsl>.spick[hidden]{display:none}
-.snsl>.tday .tq{margin-block:auto;padding:10px 0}.snsl>.tday blockquote{margin:0;font-size:clamp(17px,1.55vw,21px);line-height:1.7}
+.snsl>.tday{grid-column:2;grid-row:1;display:flex;flex-direction:column;--py:clamp(22px,2.4vw,30px);--px:clamp(22px,2.4vw,32px)}.snsl>.tday .thero{flex:1}.snsl>.tday[hidden],.snsl>.spick[hidden]{display:none}
+.snsl>.tday .tq{margin-block:auto;padding:6px 0 10px}.snsl>.tday .thero blockquote{margin:0;font-size:clamp(20px,1.75vw,24px);line-height:1.62}
 .snsl>.spick{grid-column:1/-1;grid-row:2;padding:clamp(20px,2.2vw,28px)}.spick>small{margin-bottom:16px}
 .spick ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,36px)}.spick li+li{margin-top:0;padding-top:0;border-top:0}
 .spick button{grid-template-columns:52px minmax(0,1fr);gap:14px}.spick .cv{width:52px}}
@@ -149,8 +156,8 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
       </dl>
     </div>
     <div class="snsl">
-      <div class="spick" id="spick" hidden></div>
       <div class="tday" id="tday" hidden></div>
+      <div class="spick" id="spick" hidden></div>
     </div>
   </div>
 </section>
@@ -517,7 +524,7 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
 .tday button.tc:hover{border-color:var(--ink)}
 .tday button.tc[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--acc)}
 .tday button.fbtn{flex:1 1 124px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
-.tday button.fbtn:hover{color:var(--bg);opacity:.86}.tday button.fbtn:disabled{background:var(--line);color:var(--soft);opacity:1;cursor:default}.tday button.fbtn:disabled svg{display:none}
+.tday button.fbtn:hover{color:var(--bg);opacity:.86}.tday button.fbtn:disabled{opacity:1;cursor:default}.tday .tpick.done button.fbtn{background:var(--line);color:var(--soft)}.tday .tpick.done button.fbtn svg{display:none}
 .tpick.done .tc{opacity:.45;pointer-events:none}.fbtn svg{width:26px;height:16px;flex:none}
 @media(prefers-reduced-motion:reduce){.cookie,.cookie *,.tday blockquote.in{animation:none!important}}
 </style>
@@ -732,7 +739,7 @@ let AGO='';
 // 오늘의 문장: ‘간직하고 싶은 문장’ 가운데 날마다 하나 (짧은 문장에서 고르고, 같은 날엔 누구에게나 같은 문장)
 (()=>{const pool=[];for(const [k,v] of Object.entries(LINES)){const b=byNo.get(+k);if(!b||!done(b))continue;v.forEach(([t,p])=>{if(t.length<=130)pool.push({b,t,p})})}
 if(!pool.length&&!AGO)return;pool.sort((x,y)=>hash(x.t)-hash(y.t));const n=new Date(),day=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5),x=pool.length?pool[day%pool.length]:null,el=$('tday');
-el.innerHTML=(x?`<small id="tlab">오늘의 문장</small><div class="tq" id="tq"><blockquote id="tquote">${esc(x.t)}</blockquote><div class="cookie" id="cookie" aria-hidden="true"><svg viewBox="0 0 160 120" aria-hidden="true"><g class="slip"><rect x="84" y="26" width="64" height="16" rx="2" fill="#fffdf6" stroke="#e4d8bd" transform="rotate(-20 116 34)"/><path d="M96 38l34-12" stroke="#d6c8a8" stroke-width="2" stroke-linecap="round"/></g><g class="hl"><path d="M80 44C60 20 22 26 14 58C10 78 22 96 40 100C46 84 60 74 80 74C72 64 72 54 80 44Z" fill="#e8b25c"/><path d="M24 60C28 44 44 36 58 40" fill="none" stroke="#f7d899" stroke-width="5" stroke-linecap="round"/><path d="M40 100C46 84 60 74 80 74" fill="none" stroke="#c98d38" stroke-width="3" stroke-linecap="round" opacity=".55"/></g><g class="hr"><path d="M80 44C100 20 138 26 146 58C150 78 138 96 120 100C114 84 100 74 80 74C88 64 88 54 80 44Z" fill="#d99d44"/><path d="M120 100C114 84 100 74 80 74" fill="none" stroke="#b97c2c" stroke-width="3" stroke-linecap="round" opacity=".55"/></g><path class="fold" d="M80 44C72 54 72 64 80 74C88 64 88 54 80 44Z" fill="#a9691f"/></svg></div></div><div class="s"><button type="button" id="tsrc" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><button type="button" class="tsave" id="tsave" hidden>이미지로 저장</button></div><div class="tpick" id="tpick" hidden><p><b id="tmsg">마음을 고르고 문장을 뽑아 보세요</b><span id="tleft"></span></p><div class="tchips" id="tchips"><button type="button" class="fbtn" id="tdraw"><svg viewBox="8 18 144 88" aria-hidden="true"><path d="M80 44C60 20 22 26 14 58C10 78 22 96 40 100C46 84 60 74 80 74C72 64 72 54 80 44Z" fill="#e8b25c"/><path d="M80 44C100 20 138 26 146 58C150 78 138 96 120 100C114 84 100 74 80 74C88 64 88 54 80 44Z" fill="#d99d44"/><path d="M80 44C72 54 72 64 80 74C88 64 88 54 80 44Z" fill="#a9691f"/></svg><span>문장 뽑기</span></button></div></div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
+el.innerHTML=(x?`<div class="thero" id="thero"><small id="tlab">오늘의 문장 · ${n.getMonth()+1}월 ${n.getDate()}일</small><span class="tm" aria-hidden="true">“</span><div class="tq" id="tq"><blockquote id="tquote">${esc(x.t)}</blockquote><div class="cookie" id="cookie" aria-hidden="true"><svg viewBox="0 0 160 120" aria-hidden="true"><g class="slip"><rect x="84" y="26" width="64" height="16" rx="2" fill="#fffdf6" stroke="#e4d8bd" transform="rotate(-20 116 34)"/><path d="M96 38l34-12" stroke="#d6c8a8" stroke-width="2" stroke-linecap="round"/></g><g class="hl"><path d="M80 44C60 20 22 26 14 58C10 78 22 96 40 100C46 84 60 74 80 74C72 64 72 54 80 44Z" fill="#e8b25c"/><path d="M24 60C28 44 44 36 58 40" fill="none" stroke="#f7d899" stroke-width="5" stroke-linecap="round"/><path d="M40 100C46 84 60 74 80 74" fill="none" stroke="#c98d38" stroke-width="3" stroke-linecap="round" opacity=".55"/></g><g class="hr"><path d="M80 44C100 20 138 26 146 58C150 78 138 96 120 100C114 84 100 74 80 74C88 64 88 54 80 44Z" fill="#d99d44"/><path d="M120 100C114 84 100 74 80 74" fill="none" stroke="#b97c2c" stroke-width="3" stroke-linecap="round" opacity=".55"/></g><path class="fold" d="M80 44C72 54 72 64 80 74C88 64 88 54 80 44Z" fill="#a9691f"/></svg></div></div><div class="s"><button type="button" id="tsrc" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><button type="button" class="tsave" id="tsave" hidden>이미지로 저장</button></div></div><div class="tpick" id="tpick" hidden><p><b id="tmsg">마음을 고르고 문장을 뽑아 보세요</b><span id="tleft"></span></p><div class="tchips" id="tchips"><button type="button" class="fbtn" id="tdraw"><svg viewBox="8 18 144 88" aria-hidden="true"><path d="M80 44C60 20 22 26 14 58C10 78 22 96 40 100C46 84 60 74 80 74C72 64 72 54 80 44Z" fill="#e8b25c"/><path d="M80 44C100 20 138 26 146 58C150 78 138 96 120 100C114 84 100 74 80 74C88 64 88 54 80 44Z" fill="#d99d44"/><path d="M80 44C72 54 72 64 80 74C88 64 88 54 80 44Z" fill="#a9691f"/></svg><span>문장 뽑기</span></button></div></div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
 // 15주년(2027년 4월 11일) 한 달 전부터 4월 말까지 첫 화면 알림
 (()=>{const now=new Date(),t=new Date(2027,3,11),n=Math.ceil((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(!PAGES||n>30||n<-19)return;const a=$('ann');
   a.innerHTML=`<span>${n>0?`고궁독서 15주년까지 D-${n}`:n===0?'오늘, 고궁독서 15주년이에요':'고궁독서가 15주년을 맞았어요'}</span><span>15년 이야기 보기 →</span>`;a.hidden=false})();
@@ -822,6 +829,9 @@ function homeUI(){
   const box=$('tchips'),btn=$('tdraw'),zone=$('tq'),q=$('tquote'),lab=$('tlab'),src=$('tsrc'),sv=$('tsave'),ck=$('cookie');
   if(!box||!btn||!zone||!q)return;
   let th='',cur=null,blob=null,job=0,timer=0;
+  // 문장 바탕을 그 책 표지에서 딴 색으로
+  const hero=$('thero'),tint=no=>{const b=BK[no];if(hero&&b)['--cb','--cs','--ca'].forEach((k,i)=>hero.style.setProperty(k,b.c[i]))};
+  if(src)tint(src.dataset.no);
   // 하루 세 번까지: 이 기기(브라우저)에 오늘 날짜와 뽑은 횟수를 적어 둬요. 자정이 지나면 다시 세 번.
   const MAX=3,KEY='kg-draw',day=()=>{const n=new Date();return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()};
   let mem=0;
@@ -833,7 +843,7 @@ function homeUI(){
   btn.insertAdjacentHTML('beforebegin',TH.map(([k,l])=>`<button type="button" class="tc" data-th="${k}" aria-pressed="false">${l}</button>`).join(''));
   $('tpick').hidden=false;meter();
   const reveal=x=>{cur=x;const b=BK[x.n],l=(TH.find(([k])=>k===th)||[])[1];
-    lab.textContent=l?'뽑은 문장 · '+l:'뽑은 문장';
+    lab.textContent=l?'뽑은 문장 · '+l:'뽑은 문장';tint(x.n);
     q.innerHTML=x.t.split(' / ').map(esc).join('<br>');
     if(src){src.dataset.no=x.n;src.textContent=b.t+(x.p?' · '+x.p:'');src.hidden=false}
     if(sv)sv.hidden=false;btn.querySelector('span').textContent='다시 뽑기';meter();

@@ -158,6 +158,9 @@ function homeUI(){
   const box=$('tchips'),btn=$('tdraw'),zone=$('tq'),q=$('tquote'),lab=$('tlab'),src=$('tsrc'),sv=$('tsave'),ck=$('cookie');
   if(!box||!btn||!zone||!q)return;
   let th='',cur=null,blob=null,job=0,timer=0;
+  // 문장 바탕을 그 책 표지에서 딴 색으로
+  const hero=$('thero'),tint=no=>{const b=BK[no];if(hero&&b)['--cb','--cs','--ca'].forEach((k,i)=>hero.style.setProperty(k,b.c[i]))};
+  if(src)tint(src.dataset.no);
   // 하루 세 번까지: 이 기기(브라우저)에 오늘 날짜와 뽑은 횟수를 적어 둬요. 자정이 지나면 다시 세 번.
   const MAX=3,KEY='kg-draw',day=()=>{const n=new Date();return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()};
   let mem=0;
@@ -169,7 +172,7 @@ function homeUI(){
   btn.insertAdjacentHTML('beforebegin',TH.map(([k,l])=>`<button type="button" class="tc" data-th="${k}" aria-pressed="false">${l}</button>`).join(''));
   $('tpick').hidden=false;meter();
   const reveal=x=>{cur=x;const b=BK[x.n],l=(TH.find(([k])=>k===th)||[])[1];
-    lab.textContent=l?'뽑은 문장 · '+l:'뽑은 문장';
+    lab.textContent=l?'뽑은 문장 · '+l:'뽑은 문장';tint(x.n);
     q.innerHTML=x.t.split(' / ').map(esc).join('<br>');
     if(src){src.dataset.no=x.n;src.textContent=b.t+(x.p?' · '+x.p:'');src.hidden=false}
     if(sv)sv.hidden=false;btn.querySelector('span').textContent='다시 뽑기';meter();
