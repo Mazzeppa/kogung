@@ -28,7 +28,10 @@ GA = ("<script>if(/(^|\\.)kogung\\.com$/.test(location.hostname)){var g=document
 
 
 # 따로 열리는 페이지(문장·읽는 법·15년)도 첫 페이지와 같은 메뉴
-NAV_ITEMS = [('/#about', '소개'), ('/#members', '멤버'), ('/#now', '이번 바퀴'), ('/#talk', '이야기'), ('/#records', '기록'), None, ('/lines/', '문장'), ('/ask/', '질문'), ('/15/', '15년')]
+# 따로 뜨는 페이지(문장·질문·15년)를 메뉴에 보일지. 지금은 숨김 — 페이지와 주소는 그대로 살아 있어요. 다시 보이려면 True로.
+MENU_PAGES = False
+PAGE_ITEMS = [('/lines/', '문장'), ('/ask/', '질문'), ('/15/', '15년')]
+NAV_ITEMS = [('/#about', '소개'), ('/#members', '멤버'), ('/#now', '이번 바퀴'), ('/#talk', '이야기'), ('/#records', '기록')] + ([None] + PAGE_ITEMS if MENU_PAGES else [])
 NAV_CSS = """.top .w{flex-wrap:wrap;column-gap:20px}.tnav{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tnav::-webkit-scrollbar{display:none}
 .tnav a{flex:none;padding:8px 11px;border-radius:8px;font-size:15px;font-weight:500;color:var(--soft);text-decoration:none;white-space:nowrap}.tnav a:hover{color:var(--ink);background:var(--panel)}
 .tnav a.on{color:var(--ink);background:var(--panel);font-weight:600}.tnav .sep{flex:none;align-self:center;width:1px;height:16px;margin:0 8px;background:var(--line)}
@@ -107,7 +110,9 @@ def build_index(d, c, read, season):
     extra = open(P('tools', 'head_extra.html')).read() if os.path.exists(P('tools', 'head_extra.html')) else ''
     data = {k: d[k] for k in ('B', 'R', 'asOf', 'C', 'S', 'K')}
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY'])).replace('__LINES__', js(c.get('LINES', {})))
-           .replace('__TOPIC__', js(c['TOPIC'])).replace('__SEASONPICK__', js(c.get('SEASON', {}))).replace('__ASK__', js(c.get('ASK', {}))).replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
+           .replace('__TOPIC__', js(c['TOPIC'])).replace('__SEASONPICK__', js(c.get('SEASON', {}))).replace('__ASK__', js(c.get('ASK', {})))
+            .replace('__XNAV__', '<span class="sep" aria-hidden="true"></span>' + ''.join(f'<a href="{h.strip("/")}/">{t}</a>' for h, t in PAGE_ITEMS) if MENU_PAGES else '')
+            .replace('__SOCBP__', '1020' if MENU_PAGES else '760').replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf']))).replace('__WAYS_KO__', KO_NUM[len(c.get('WAYS', []))])
            .replace('__ASOF__', long(d['asOf'])).replace('__VERIFY__', extra + GA + '\n')
            .replace('__Y24NOTE__', f'<p class="adf">{AD_FOOT}</p>' if any(len(b) > 15 and b[14] and b[15] for b in d['B']) else ''))
