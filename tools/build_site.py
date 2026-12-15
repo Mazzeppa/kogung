@@ -105,13 +105,14 @@ def facts(d):
     return season, done
 
 
-def build_index(d, c, read, season):
+def build_index(d, c, read, season, done):
     t = open(P('tools', 'template.html')).read()
     extra = open(P('tools', 'head_extra.html')).read() if os.path.exists(P('tools', 'head_extra.html')) else ''
     data = {k: d[k] for k in ('B', 'R', 'asOf', 'C', 'S', 'K')}
     out = (t.replace('__DATA__', js(data)).replace('__VIDEO__', js(c['VIDEO'])).replace('__STORY__', js(c['STORY'])).replace('__LINES__', js(c.get('LINES', {})))
            .replace('__TOPIC__', js(c['TOPIC'])).replace('__SEASONPICK__', js(c.get('SEASON', {}))).replace('__ASK__', js(c.get('ASK', {})))
             .replace('__XNAV__', '<span class="sep" aria-hidden="true"></span>' + ''.join(f'<a href="{h.strip("/")}/">{t}</a>' for h, t in PAGE_ITEMS) if MENU_PAGES else '')
+            .replace('__DRAWCSS__', CARD_CSS).replace('__DRAWJS__', draw_script(d, c, done, ''))
             .replace('__SOCBP__', '1020' if MENU_PAGES else '760').replace('__PAGES__', 'true' if MENU_PAGES else 'false')
             .replace('__GO15__', f'      <p class="go15"><a href="15/">고궁독서 15년, 숫자로 보기 →</a><a href="15/#ways">책을 읽는 {KO_NUM[len(c.get("WAYS", []))]} 가지 방법 →</a></p>\n' if MENU_PAGES else '').replace('__FILM__', js(c.get('FILM', {}))).replace('__LINKS__', js({str(k): v for k, v in links_by_book(c).items()})).replace('__WAYN__', js({str(k): v for k, v in ways_by_book(c).items()})).replace('__READ__', str(read)).replace('__SEASON_KO__', ordinal_ko(season)).replace('__SEASON__', str(season))
            .replace('__YEARS__', str(years_running(d['asOf']))).replace('__WAYS_KO__', KO_NUM[len(c.get('WAYS', []))])
@@ -426,8 +427,7 @@ button.pick{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 @media(max-width:560px){.bk{grid-template-columns:48px minmax(0,1fr);gap:4px 14px}.bk>a img{width:48px}}"""
 
 
-DRAW_CSS = """
-.draw{margin:26px 0 10px;padding:22px;border-radius:22px;background:var(--panel);scroll-margin-top:120px}.draw h2{margin:0 0 6px}.draw>p{margin:0;font-size:15px;color:var(--soft)}
+CARD_CSS = """
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.chips button{min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dwrap{container-type:inline-size;max-width:420px;margin-top:20px;scroll-margin-top:130px}
@@ -440,8 +440,10 @@ DRAW_CSS = """
 .dcard .ds div{flex:1;min-width:0}.dcard .ds b{display:block;font-family:'IBM Plex Sans KR','Pretendard Variable',sans-serif;font-weight:600;font-size:max(14px,3.15cqw);line-height:1.3}.dcard .ds span{display:block;margin-top:2px;font-size:max(12px,2.4cqw);color:var(--cs)}
 .dcard .ds small{font-size:max(11px,2.2cqw);font-weight:600;color:var(--cs);white-space:nowrap}
 .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dact button,.dact a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
-.dact button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dact button:disabled{opacity:.6}
-h2.lh{margin:34px 0 0}"""
+.dact button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dact button:disabled{opacity:.6}"""
+DRAW_CSS = """
+.draw{margin:26px 0 10px;padding:22px;border-radius:22px;background:var(--panel);scroll-margin-top:120px}.draw h2{margin:0 0 6px}.draw>p{margin:0;font-size:15px;color:var(--soft)}
+h2.lh{margin:34px 0 0}""" + CARD_CSS
 PLEX = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600&display=swap">')
 
@@ -463,17 +465,29 @@ def cover_tones(d, nos):
     return out
 
 
-def lines_page(d, c, done):
-    """/lines/ — 고민으로 문장 뽑기 + 간직하고 싶은 문장 모음 (책마다 모아, 최근 모임부터)"""
+def lines_of(d, c, done):
+    """기록이 끝난 모임의 문장 [(번호, [[문장, 쪽], …])], 최근 모임부터"""
     by = {b[0]: b for b in d['B'] if b[2]}
     L = [(int(k), v) for k, v in c.get('LINES', {}).items() if v and int(k) in by and done(by[int(k)])]
     L.sort(key=lambda x: -x[0])
-    n = sum(len(v) for _, v in L)
-    cov = lambda b: (f'<img src="/covers/{b[0]}.jpg" alt="" width="64" loading="lazy">' if b[0] in d['C'] else '<span></span>')
+    return by, L
+
+
+def draw_script(d, c, done, base):
+    """문장 뽑기 스크립트(tools/lines_draw.js)에 문장·책·표지 경로를 채워 넣은 <script>. base는 첫 화면 '' / 따로 뜨는 페이지 '/'"""
+    by, L = lines_of(d, c, done)
     tag = c.get('LTAG', {}); key = lambda no, t: str(no) + '|' + re.sub(r'\s+', '', t)[:24]
     tones = cover_tones(d, [no for no, _ in L])
     draw = [{'t': t, 'p': sp, 'n': no, 'g': tag.get(key(no, t), [])} for no, v in L for t, sp in v]
     books = {no: {'t': by[no][2] if ' 읽기 · ' in by[no][2] else f'『{by[no][2]}』', 'a': by[no][3], 'c': tones[no], 'i': 1 if no in d['C'] else 0} for no, _ in L}
+    return '<script>' + open(P('tools', 'lines_draw.js')).read().replace('__DRAW__', js(draw)).replace('__BOOKS__', js(books)).replace('__BASE__', base) + '</script>'
+
+
+def lines_page(d, c, done):
+    """/lines/ — 고민으로 문장 뽑기 + 간직하고 싶은 문장 모음 (책마다 모아, 최근 모임부터)"""
+    by, L = lines_of(d, c, done)
+    n = sum(len(v) for _, v in L)
+    cov = lambda b: (f'<img src="/covers/{b[0]}.jpg" alt="" width="64" loading="lazy">' if b[0] in d['C'] else '<span></span>')
     body = (f'<div class="ph"><p class="k">간직하고 싶은 문장</p><h1>함께 읽은 책에서 옮겨 적은 문장 {n}개</h1>'
             f'<p>모임마다 멤버들이 마음에 남은 문장을 옮겨 적었어요. 책에 실린 문장만, 쪽수와 함께 {len(L)}권에서 모았어요.</p></div>'
             '<section class="draw" id="draw"><h2>고민으로 문장 뽑기</h2><p>요즘 마음에 가까운 말을 하나 골라 보세요. 함께 읽은 책에서 문장 한 줄을 뽑아 드려요.</p>'
@@ -485,7 +499,7 @@ def lines_page(d, c, done):
         b = by[no]; t = esc(b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』')
         body += (f'<section class="bk" id="b{no}"><a href="/b/{no}/" aria-hidden="true" tabindex="-1">{cov(b)}</a><div><h2><a href="/b/{no}/">{t}</a><span>{b[1][:4]}</span></h2>'
                  '<ul class="ln">' + ''.join(f'<li>{esc(x)}' + (f'<small>{esc(sp)}</small>' if sp else '') + '</li>' for x, sp in v) + '</ul></div></section>')
-    script = '<script>' + open(P('tools', 'lines_draw.js')).read().replace('__DRAW__', js(draw)).replace('__BOOKS__', js(books)) + '</script>'
+    script = draw_script(d, c, done, '/')
     desc = f'요즘 고민을 고르면 고궁독서가 함께 읽은 책에서 문장 한 줄을 뽑아 드려요. {len(L)}권에서 멤버들이 옮겨 적은 문장 {n}개를 쪽수와 함께 모았어요.'
     return shell('/lines/', '간직하고 싶은 문장', desc, PAGE_CSS + DRAW_CSS, body, script, PLEX)
 
@@ -568,7 +582,7 @@ def main():
     d, c = load(); season, done = facts(d)
     titled = [b for b in d['B'] if b[2]]
     read = sum(1 for b in titled if done(b))
-    d['C'] = sorted(set(d['C'])); build_index(d, c, read, season)
+    d['C'] = sorted(set(d['C'])); build_index(d, c, read, season, done)
     os.makedirs(P('og'), exist_ok=True)
     hpath = P('og', '_hash.json'); H = json.load(open(hpath)) if os.path.exists(hpath) else {}
     made = 0; keep = set()
