@@ -94,6 +94,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .about .txt .go15{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:15px;font-weight:600}.go15 a{color:var(--acc);text-decoration:none}
 .ann[hidden],.ago[hidden],.tday[hidden]{display:none}
 .tday{padding:18px 20px;border-radius:22px;background:var(--panel)}
+.snsl>.spick,.snsl>.tday{grid-column:1/-1}.spick{padding:18px 20px;border-radius:22px;background:var(--panel)}.spick>small{display:block;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--acc)}.spick ul{margin:0;padding:0;list-style:none}.spick li+li{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.spick button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.spick .cv{width:40px}.spick b{display:block;font-size:15px;line-height:1.35}.spick span.au{display:block;margin-top:2px;font-size:13px;color:var(--soft)}.spick span.n{display:block;margin-top:4px;font-size:14px;line-height:1.55;opacity:.8}
 .tday .ago2{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tday .ago2:first-child{margin:0;padding:0;border:0}
 .agob{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;width:100%}.agob .cv{width:30px}.agob small{display:block;font-size:12px;font-weight:700;color:var(--soft)}.agob b{display:block;font-size:15px;line-height:1.35}.tday small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
 .tday blockquote{margin:8px 0 10px;font-size:16px;line-height:1.65;letter-spacing:-.01em;text-wrap:pretty}
@@ -139,6 +140,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
       </dl>
     </div>
     <div class="snsl">
+      <div class="spick" id="spick" hidden></div>
       <div class="tday" id="tday" hidden></div>
     </div>
   </div>
@@ -499,6 +501,7 @@ const STORY=__STORY__;
 const LINES=__LINES__;
 
 const TOPIC=__TOPIC__;
+const SEASONPICK=__SEASONPICK__;
 const FILM=__FILM__;
 const LINKS=__LINKS__;
 const WAYN=__WAYN__;
@@ -670,6 +673,10 @@ let tz;const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeou
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-share]');if(!t)return;const b=byNo.get(+t.dataset.share),url=`https://kogung.com/b/${b.no}/`,title=`『${b.title.replace(/^.+? 읽기 · /,'')}』 · 고궁독서`;
   if(navigator.share){try{await navigator.share({title,url});return}catch(err){if(err&&err.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);say('링크를 복사했어요')}catch(_){prompt('이 주소를 복사해 주세요',url)}});
+// 계절의 책: 달에 따라 겨울(12~2)·봄(3~5)·여름(6~8)·가을(9~11), content.json SEASON
+(()=>{const m=new Date().getMonth()+1,k=m<3||m==12?'winter':m<6?'spring':m<9?'summer':'autumn',S=SEASONPICK[k];if(!S||!S.picks)return;
+  const by=new Map(B.map(b=>[b.no,b])),L=S.picks.map(([no,t])=>[by.get(no),t]).filter(x=>x[0]);if(!L.length)return;const el=$('spick');
+  el.innerHTML=`<small>${esc(S.title)}</small><ul>${L.map(([b,t])=>`<li><button type="button" data-no="${b.no}">${cover(b,1)}<span><b>${/ 읽기 · /.test(b.title)?esc(b.title):`『${esc(b.title)}』`}</b>${b.author?`<span class="au">${esc(b.author)}</span>`:''}<span class="n">${esc(t)}</span></span></button></li>`).join('')}</ul>`;el.hidden=false})();
 // 그해 이맘때: 오늘과 날짜가 가장 가까운 지난해 모임 한 권 (오늘의 문장 카드 아래에 한 줄로)
 let AGO='';
 (()=>{const now=new Date(),y=now.getFullYear(),doy=t=>Math.round((Date.UTC(2001,t.getMonth(),t.getDate())-Date.UTC(2001,0,1))/864e5),td=doy(now);
