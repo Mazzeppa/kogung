@@ -396,6 +396,17 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
 .gal button{display:block;width:100%;border:0;background:none;padding:0;text-align:left}
 .gal .t{display:block;margin-top:8px;font-size:13px;line-height:1.35}
 .none{padding:40px 0;color:var(--soft)}
+.sst{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sst small::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sst[aria-expanded="true"] small::after{transform:rotate(-135deg);margin-bottom:-1px}
+.ss.off{padding:22px 0}.ss.off h3{font-size:32px}.ss.off>.ssx{align-self:center}
+@media(min-width:701px){.ss.off header br{display:none}.ss.off header p span~span::before{content:" · "}.ss.off .way{margin-top:8px}.ss.off header p{margin-top:6px}}
+
+.ssx{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:14px;background:var(--panel);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ssx:hover{background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
+.ssx .strip{display:flex;min-width:0;overflow:hidden}.ssx .strip .cv{flex:none;width:26px;margin-right:-6px;box-shadow:0 2px 6px -2px #0006}
+.ssx .sxl{flex:none;margin-left:auto;font-size:14px;font-weight:600;color:var(--acc)}
+@media(max-width:700px){.ss.off h3{font-size:26px}.ssx .strip .cv{width:22px}}
 @media(max-width:860px){.rhead{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.ss{grid-template-columns:minmax(0,1fr);gap:8px}.ss header{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px}.ss header p{margin:0}.ss header br{display:none}.ss header p span~span::before{content:" · "}.rw{grid-template-columns:40px auto minmax(0,1fr);gap:2px 12px;padding:8px 6px}.rw .cv{grid-column:1;grid-row:1/3}.rt{grid-column:2/4;grid-row:1}.rd{grid-column:2;grid-row:2}.rb{grid-column:3;grid-row:2;text-align:left}.rg{display:none}.gal{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}}
 </style>
@@ -414,6 +425,7 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
       <input id="q" type="search" placeholder="책 제목, 작가, 주제로 찾기" aria-label="책 찾기" autocomplete="off">
       <button id="sort" type="button">최신 순</button>
       <button id="view" type="button">표지로 보기</button>
+      <button id="all" type="button">모두 펼치기</button>
       <span id="found" aria-live="polite"></span>
     </div>
     <div id="list"></div>
@@ -553,6 +565,7 @@ $('notes').innerHTML=B.filter(b=>(R[b.no]||b.sum)&&!$('talk-'+b.no)).sort((a,b)=
 
 /* 모임 기록 */
 let q='',gf='',asc=false,view='list';
+const openS=new Set();let allOpen=false; // 기록: 지금 바퀴만 펼쳐 두고 나머지는 접어 둠
 const counts=G.map(x=>[x[0],x[1],read.filter(b=>grp(b.genre)[0]===x[0]).length]);
 const mx=Math.max(...counts.map(c=>c[2]));
 const ac=new Map();
@@ -564,6 +577,7 @@ const way=s=>{const c={};B.filter(b=>b.season===s&&!b.extra).forEach(b=>{const t
 const badges=b=>(STORY[b.no]?'<em class="s">나눈 이야기</em>':'')+(VIDEO[b.no]?'<em class="s">팟캐스트</em>':'')+(TOPIC[b.no]&&TOPIC[b.no].books?`<em>가져온 책 ${TOPIC[b.no].books.length}</em>`:'')+(R[b.no]?`<em>한줄평 ${R[b.no].length}</em>`:'')+(LINES[b.no]?`<em>문장 ${LINES[b.no].length}</em>`:'')+(b.sum?'<em>총평</em>':'')+(b.extra?'<em>번외</em>':'');
 const row=b=>`<li><button class="rw" data-no="${b.no}">${cover(b,1)}<span class="rd">${b.date?ymd(b.date):done(b)?'날짜 미기록':'읽을 예정'}</span><span class="rt"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}</span><span class="rg"><i style="--c:${grp(b.genre)[1]}"></i>${esc(b.genre||'주제·기타')}</span><span class="rb">${badges(b)}</span></button></li>`;
 const ym=d=>d.slice(0,7).replace('-','.');
+const ss0=()=>[...new Set(B.filter(b=>b.title).map(b=>b.season))];
 function list(){
   const k=q.trim().toLowerCase();
   const L=B.filter(b=>b.title&&(!gf||grp(b.genre)[0]===gf)&&(!k||[b.title,b.author,b.genre,b.theme,b.sum,...(R[b.no]||[])].join(' ').toLowerCase().includes(k)));
@@ -573,10 +587,13 @@ function list(){
     const per=ds.length?`${ym(ds[0])} – ${s===S?'지금':ym(ds.at(-1))}`:'';
     const w=way(s),n=B.filter(b=>b.season===s&&done(b)).length;
     const bs=L.filter(b=>b.season===s).sort((a,b)=>asc?a.no-b.no:b.no-a.no);
-    const body=view==='grid'?`<ul class="gal">${bs.map(b=>`<li><button data-no="${b.no}">${cover(b)}<span class="t">${esc(b.title)}</span></button></li>`).join('')}</ul>`:`<ul>${bs.map(row).join('')}</ul>`;
-    return `<div class="ss"><header><h3>${s}<small>번째 바퀴</small></h3>${w?`<em class="way" title="이 바퀴에 책을 고른 방식">${esc(w)}</em>`:''}<p>${[per,n+'권'].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<br>')}</p></header>${body}</div>`;
+    const on=!!(k||gf)||allOpen||s===S||openS.has(s);
+    const body=!on?`<button class="ssx" type="button" data-ss="${s}" aria-expanded="false"><span class="strip">${bs.slice(0,16).map(b=>cover(b,1)).join('')}</span><span class="sxl">${bs.length}권 펼쳐 보기</span></button>`:view==='grid'?`<ul class="gal">${bs.map(b=>`<li><button data-no="${b.no}">${cover(b)}<span class="t">${esc(b.title)}</span></button></li>`).join('')}</ul>`:`<ul>${bs.map(row).join('')}</ul>`;
+    const tg=!(k||gf)&&s!==S;
+    return `<div class="ss${on?'':' off'}"><header><h3>${tg?`<button class="sst" type="button" data-ss="${s}" aria-expanded="${on}">`:''}${s}<small>번째 바퀴</small>${tg?'</button>':''}</h3>${w?`<em class="way" title="이 바퀴에 책을 고른 방식">${esc(w)}</em>`:''}<p>${[per,n+'권'].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<br>')}</p></header>${body}</div>`;
   }).join(''):'<p class="none">찾는 책이 없어요. 다른 낱말로 찾아보세요.</p>';
   $('found').textContent=k||gf?`${L.length}권을 찾았어요`:'';
+  $('all').hidden=!!(k||gf);$('all').textContent=allOpen?'모두 접기':'모두 펼치기';
   $('bars').innerHTML=counts.map(([n,c,v])=>`<li><button data-g="${n}" aria-pressed="${gf===n}"><span>${n}</span><i style="--c:${c};width:${v/mx*100}%"></i><em>${v}</em></button></li>`).join('');
 }
 
@@ -618,13 +635,15 @@ function shut(){hide();if(/^#book-/.test(location.hash)){try{history.replaceStat
 
 document.addEventListener('click',e=>{
   if(e.target===ov)return shut();
-  const t=e.target.closest('[data-no],[data-g],[data-q],#x,.more,#sort,#view');
+  const t=e.target.closest('[data-no],[data-g],[data-q],[data-ss],#x,.more,#sort,#view,#all');
   if(!t)return;
   if(t.id==='x')return shut();
   if(t.classList.contains('more')){hide();return}
   if(t.dataset.no)return go(+t.dataset.no);
   if(t.dataset.g!==undefined){gf=gf===t.dataset.g?'':t.dataset.g;return list()}
   if(t.dataset.q!==undefined){q=t.dataset.q;$('q').value=q;list();$('list').scrollIntoView({block:'start'});return}
+  if(t.dataset.ss!==undefined){const n=+t.dataset.ss;if(allOpen){allOpen=false;ss0().forEach(x=>openS.add(x))}openS.has(n)?openS.delete(n):openS.add(n);list();return}
+  if(t.id==='all'){allOpen=!allOpen;openS.clear();list();if(!allOpen)$('records').scrollIntoView({block:'start'});return}
   if(t.id==='sort'){asc=!asc;t.textContent=asc?'오래된 순':'최신 순';list()}
   if(t.id==='view'){view=view==='grid'?'list':'grid';t.textContent=view==='grid'?'목록으로 보기':'표지로 보기';list()}
 });
