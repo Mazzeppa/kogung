@@ -27,6 +27,21 @@ GA = ("<script>if(/(^|\\.)kogung\\.com$/.test(location.hostname)){var g=document
       f"gtag('js',new Date());gtag('config','{GA_ID}')}}</script>")
 
 
+# 따로 열리는 페이지(문장·읽는 법·15년)도 첫 페이지와 같은 메뉴
+NAV_ITEMS = [('/#about', '소개'), ('/#members', '멤버'), ('/#now', '이번 바퀴'), ('/#talk', '이야기'), ('/#records', '기록'), None, ('/lines/', '문장'), ('/ways/', '읽는 법')]
+NAV_CSS = """.top .w{flex-wrap:wrap;column-gap:20px}.tnav{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tnav::-webkit-scrollbar{display:none}
+.tnav a{flex:none;padding:8px 11px;border-radius:8px;font-size:15px;font-weight:500;color:var(--soft);text-decoration:none;white-space:nowrap}.tnav a:hover{color:var(--ink);background:var(--panel)}
+.tnav a.on{color:var(--ink);background:var(--panel);font-weight:600}.tnav .sep{flex:none;align-self:center;width:1px;height:16px;margin:0 8px;background:var(--line)}
+@media(max-width:760px){.top .w{min-height:0;row-gap:0;padding-top:12px}.top .brand{min-height:40px}.tnav{order:3;flex:0 0 calc(100% + 20px);margin:4px -10px 0;padding:0 10px 8px;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.tnav a{padding:8px 12px;font-size:16px;font-weight:600}.tnav .sep{margin:0 4px}}"""
+
+
+def top_nav(cur=None):
+    items = ''.join('<span class="sep" aria-hidden="true"></span>' if x is None else
+                    f'<a href="{x[0]}"' + (' class="on" aria-current="page"' if x[0] == cur else '') + f'>{x[1]}</a>' for x in NAV_ITEMS)
+    return f'<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><nav class="tnav" aria-label="메뉴">{items}</nav></div></header>' + \
+           '<script>(()=>{const n=document.querySelector(".tnav"),a=n&&n.querySelector(".on");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>'
+
+
 def long(d):
     y, m, dd = d.split('-'); return f'{y}년 {int(m)}월 {int(dd)}일'
 
@@ -309,10 +324,10 @@ def anniversary_page(d, c, read, season, done):
 <meta name="theme-color" content="#f2511b">
 {GA}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>{css}</style>
+<style>{css}{NAV_CSS}</style>
 </head>
 <body>
-<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/">책장 전체 보기 →</a></div></header>
+{top_nav()}
 <main class="w">
 <div class="hero15"><p class="k">2012.04.11 – 2027.04.11</p><h1>고궁독서 15년</h1>
 <p>2012년 4월 11일 『나 건축가 안도 다다오』로 시작한 고궁독서가 2027년 4월 11일에 15주년을 맞아요. 그동안 함께 읽은 {read}권을 숫자와 이야기로 모았어요.</p>
@@ -349,10 +364,10 @@ def shell(path, title, desc, css, body, script=''):
 <meta name="theme-color" content="#f2511b">
 {GA}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>{CSS}{css}</style>
+<style>{CSS}{NAV_CSS}{css}</style>
 </head>
 <body>
-<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/">책장 전체 보기 →</a></div></header>
+{top_nav(path)}
 <main class="w">
 {body}
 <div class="acts"><a class="p" href="/">고궁독서 책장 보기</a><a href="/lines/">간직하고 싶은 문장</a><a href="/ways/">책을 읽는 방법</a><a href="/15/">고궁독서 15년</a></div>

@@ -55,10 +55,13 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color
 .rh{margin:26px 0 10px;font-size:16px}.pb{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pb li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}.pb i{display:block;height:12px;border-radius:3px;background:var(--acc)}.pb span{color:var(--soft)}.pb b{font-weight:600}
 .go{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-weight:600}.go a{color:var(--acc);text-decoration:none}
 .shelf{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.shelf img{width:64px;border-radius:2px;display:block}
-@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.auth li{grid-template-columns:auto minmax(0,1fr)}.auth .t{grid-column:1/-1}.ways li{grid-template-columns:92px minmax(0,1fr)}.ways .d{grid-column:2}}</style>
+@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.auth li{grid-template-columns:auto minmax(0,1fr)}.auth .t{grid-column:1/-1}.ways li{grid-template-columns:92px minmax(0,1fr)}.ways .d{grid-column:2}}.top .w{flex-wrap:wrap;column-gap:20px}.tnav{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tnav::-webkit-scrollbar{display:none}
+.tnav a{flex:none;padding:8px 11px;border-radius:8px;font-size:15px;font-weight:500;color:var(--soft);text-decoration:none;white-space:nowrap}.tnav a:hover{color:var(--ink);background:var(--panel)}
+.tnav a.on{color:var(--ink);background:var(--panel);font-weight:600}.tnav .sep{flex:none;align-self:center;width:1px;height:16px;margin:0 8px;background:var(--line)}
+@media(max-width:760px){.top .w{min-height:0;row-gap:0;padding-top:12px}.top .brand{min-height:40px}.tnav{order:3;flex:0 0 calc(100% + 20px);margin:4px -10px 0;padding:0 10px 8px;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.tnav a{padding:8px 12px;font-size:16px;font-weight:600}.tnav .sep{margin:0 4px}}</style>
 </head>
 <body>
-<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><a class="all" href="/">책장 전체 보기 →</a></div></header>
+<header class="top"><div class="w"><a class="brand" href="/"><i></i>고궁독서</a><nav class="tnav" aria-label="메뉴"><a href="/#about">소개</a><a href="/#members">멤버</a><a href="/#now">이번 바퀴</a><a href="/#talk">이야기</a><a href="/#records">기록</a><span class="sep" aria-hidden="true"></span><a href="/lines/">문장</a><a href="/ways/">읽는 법</a></nav></div></header><script>(()=>{const n=document.querySelector(".tnav"),a=n&&n.querySelector(".on");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>
 <main class="w">
 <div class="hero15"><p class="k">2012.04.11 – 2027.04.11</p><h1>고궁독서 15년</h1>
 <p>2012년 4월 11일 『나 건축가 안도 다다오』로 시작한 고궁독서가 2027년 4월 11일에 15주년을 맞아요. 그동안 함께 읽은 204권을 숫자와 이야기로 모았어요.</p>
