@@ -76,7 +76,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14px/1 var(--f);box-shadow:0 8px 24px #0000002e;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .2s;cursor:pointer}
 .totop.show{opacity:1;transform:none;pointer-events:auto}.totop svg{width:18px;height:18px}
 @media(max-width:600px){.totop{width:48px;padding:0;justify-content:center}.totop span{display:none}}
-@media(max-width:760px){.soc a{width:40px;padding:0}.soc span{display:none}}
+@media(max-width:1020px){.soc a{width:40px;padding:0}.soc span{display:none}}
 </style>
 <div class="navbar"><div class="wrap nav">
   <a class="brand" href="#top"><i></i>고궁독서</a>
@@ -125,6 +125,13 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .sns .d{display:block;font-size:14px;line-height:1.5;opacity:.88}
 .sns .ar{font-size:24px;font-weight:300}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+/* 넓은 화면: 소개 옆에는 오늘의 문장만 같은 높이로, 계절의 책은 그 아래 세 칸으로 */
+@media(min-width:861px){.about{align-items:stretch;row-gap:clamp(22px,2.6vw,34px)}.about>.txt{grid-column:1;grid-row:1}.snsl{display:contents}
+.snsl>.tday{grid-column:2;grid-row:1;display:flex;flex-direction:column;padding:clamp(22px,2.4vw,32px)}.snsl>.tday[hidden],.snsl>.spick[hidden]{display:none}
+.snsl>.tday blockquote{margin-block:auto;padding:18px 0;font-size:clamp(17px,1.55vw,21px);line-height:1.7}
+.snsl>.spick{grid-column:1/-1;grid-row:2;padding:clamp(20px,2.2vw,28px)}.spick>small{margin-bottom:16px}
+.spick ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,36px)}.spick li+li{margin-top:0;padding-top:0;border-top:0}
+.spick button{grid-template-columns:52px minmax(0,1fr);gap:14px}.spick .cv{width:52px}}
 @media(max-width:600px){.about .txt p{font-size:16px;margin-top:12px}.figs{display:none}.snsl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.snsl>p{display:none}.sns{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px;border-radius:18px}.sns .i{width:30px;height:30px}.sns b{font-size:14px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sns .d,.sns .ar{display:none}}
 </style>
 <section id="about">
