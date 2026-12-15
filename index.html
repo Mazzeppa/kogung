@@ -80,7 +80,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 </style>
 <div class="navbar"><div class="wrap nav">
   <a class="brand" href="#top"><i></i>고궁독서</a>
-  <nav class="links scroll" id="links" aria-label="메뉴"><a href="#about">소개</a><a href="#members">멤버</a><a href="#now">이번 바퀴</a><a href="#talk">이야기</a><a href="#records">기록</a><span class="sep" aria-hidden="true"></span><a href="lines/">문장</a><a href="ways/">읽는 법</a></nav>
+  <nav class="links scroll" id="links" aria-label="메뉴"><a href="#about">소개</a><a href="#members">멤버</a><a href="#now">이번 바퀴</a><a href="#talk">이야기</a><a href="#records">기록</a><span class="sep" aria-hidden="true"></span><a href="lines/">문장</a><a href="15/">15년</a></nav>
   <div class="soc">
     <a href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener" aria-label="고궁독서 유튜브"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg><span>YouTube</span></a>
     <a href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener" aria-label="고궁독서 인스타그램"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
@@ -96,7 +96,9 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .about .txt p+p{margin-top:12px}
 .about .txt .go15{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:15px;font-weight:600}.go15 a{color:var(--acc);text-decoration:none}
 .ann[hidden],.ago[hidden],.tday[hidden]{display:none}
-.tday{padding:18px 20px;border-radius:22px;background:var(--panel)}.tday small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
+.tday{padding:18px 20px;border-radius:22px;background:var(--panel)}
+.tday .ago2{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tday .ago2:first-child{margin:0;padding:0;border:0}
+.agob{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;width:100%}.agob .cv{width:30px}.agob small{display:block;font-size:12px;font-weight:700;color:var(--soft)}.agob b{display:block;font-size:15px;line-height:1.35}.tday small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
 .tday blockquote{margin:8px 0 10px;font-size:16px;line-height:1.65;letter-spacing:-.01em;text-wrap:pretty}
 .tday .s{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;font-size:13px;color:var(--soft)}
 .tday button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.tday button:hover{color:var(--ink)}.tday a{color:var(--acc);font-weight:600;text-decoration:none}
@@ -132,7 +134,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
       <h1>책을 같이 읽고, 삶을 나눕니다.</h1>
       <p>한 달에 한 번쯤 모여 같은 책을 두고 이야기합니다.<br>호스트는 돌아가며 맡고, 가끔은 책을 들고 나들이를 떠나기도 합니다.</p>
       <p>그동안 204권이 책장에 쌓였고, 지금은 스물한 번째 바퀴를 돌고 있습니다.<br>독서모임 팟캐스트는 유튜브에서 들을 수 있고, 인스타그램에는 함께 읽은 책과 모임 소식을 남기고 있습니다.</p>
-      <p class="go15"><a href="15/">고궁독서 15년, 숫자로 보기 →</a><a href="ways/">책을 읽는 스무 가지 방법 →</a></p>
+      <p class="go15"><a href="15/">고궁독서 15년, 숫자로 보기 →</a><a href="15/#ways">책을 읽는 스무 가지 방법 →</a></p>
       <dl class="figs">
         <div><dt>함께 읽은 책</dt><dd>204</dd></div>
         <div><dt>바퀴</dt><dd>21</dd></div>
@@ -140,10 +142,6 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
       </dl>
     </div>
     <div class="snsl">
-      <p>고궁독서를 만나는 곳</p>
-      <a class="sns y" href="https://www.youtube.com/@kogung.reading" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg><span><small>YouTube</small><b>독서모임 팟캐스트</b><span class="d">모임에서 나눈 대화를 정리해 들려드려요 · @kogung.reading</span></span><span class="ar" aria-hidden="true">→</span></a>
-      <a class="sns g" href="https://www.instagram.com/reading.in.gogung/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg><span><small>Instagram</small><b>@reading.in.gogung</b><span class="d">함께 읽은 책과 모임 소식을 전해요</span></span><span class="ar" aria-hidden="true">→</span></a>
-      <div class="ago" id="ago" hidden></div>
       <div class="tday" id="tday" hidden></div>
     </div>
   </div>
@@ -191,6 +189,8 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .mtop h3{font-size:21px;letter-spacing:-.035em}
 .mtop p{margin:4px 0 0;font-size:13px;color:var(--soft)}
 .mem>p{margin:16px 0 0;font-size:15px;line-height:1.7}
+.mmore{display:none;align-self:flex-start;margin-top:6px;padding:4px 0;border:0;background:none;color:var(--acc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+@media(max-width:600px){.mem{padding:18px}.mem:not(.open) .mtx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mem:not(.open) .picks{display:none}.mmore{display:inline-block}}
 .picks{list-style:none;margin:auto 0 0;padding:16px 0 0;display:flex;flex-direction:column;gap:6px}
 .picks button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 10px 4px 4px;border:0;border-radius:10px;background:var(--bg);text-align:left;font-size:14px;font-weight:500}
 .picks button:hover{color:var(--acc)}
@@ -267,6 +267,7 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
 .ones{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .ones li{padding:16px 18px;border-radius:14px;background:var(--bg);font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.02em}
 .ask .end{margin-top:16px;font-size:15px;color:var(--soft)}
+.nmore{margin:24px 0 0;font-size:15px;font-weight:600}.nmore a{color:inherit;opacity:.8;text-underline-offset:4px}
 .notes-h{margin-top:clamp(64px,8vw,96px);padding-top:clamp(40px,5vw,56px);border-top:1px solid var(--line);font-size:clamp(24px,3vw,32px)}
 .nts{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px}
 .nt{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px;align-items:start;padding:18px;border-radius:16px;background:var(--panel)}
@@ -352,9 +353,10 @@ a.y24b.y24b img{display:block;flex:none;width:22px;height:22px;max-width:none;as
       </div>
     </article>
 
-    <h3 class="notes-h">멤버 한줄평</h3>
-    <p class="lead" style="margin-top:8px">책마다 남긴 한줄평과 모임 총평이에요. 제목을 누르면 그 모임의 기록이 열려요.</p>
+    <h3 class="notes-h">최근 한줄평</h3>
+    <p class="lead" style="margin-top:8px">최근 모임에 남긴 한줄평이에요. 제목을 누르면 그 모임의 기록이 열려요.</p>
     <ul class="nts" id="notes"></ul>
+    <p class="nmore"><a href="#records">다른 책의 한줄평은 기록에서 책을 눌러 보세요 →</a></p>
   </div>
 </section>
 
@@ -537,7 +539,9 @@ const avatar=m=>{const a=m.av,sk='#f2c6a0',h=a.hair,id='av'+m.k;
   const curly=[[44,42],[49,33],[58,28],[68,30],[76,38],[78,47],[42,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${h}"/>`).join('');
   const front={short:`<path d="${HAIR_TOP}" fill="${h}"/>`,quiff:`<path d="${HAIR_TOP}" fill="${h}"/><path d="M47 33c5-13 25-14 30 0-9-6-20-6-30 0z" fill="${h}"/>`,bob:`<path d="M39 66c-3-28 8-42 21-42s24 14 21 42c-3 0-4-15-6-21-8-6-22-6-30 0-2 6-3 21-6 21z" fill="${h}"/>`,long:`<path d="${HAIR_TOP}" fill="${h}"/>`,ponytail:`<path d="${HAIR_TOP}" fill="${h}"/>`,bun:`<path d="${HAIR_TOP}" fill="${h}"/>`,curly}[a.style];
   return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(m.name)} 아바타"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})"><rect width="120" height="120" fill="${a.bg}"/>${back}<path d="M16 126c0-30 18-42 44-42s44 12 44 42z" fill="${a.shirt}"/><rect x="52" y="64" width="16" height="22" rx="7" fill="#e5b48f"/><ellipse cx="60" cy="52" rx="18" ry="21" fill="${sk}"/>${front}${a.beard?`<path d="M43 56c2 15 10 20 17 20s15-5 17-20c-4 7-10 9-17 9s-13-2-17-9z" fill="${h}"/>`:''}<circle cx="53" cy="54" r="2" fill="#2a2420"/><circle cx="67" cy="54" r="2" fill="#2a2420"/><path d="M55 62q5 4 10 0" fill="none" stroke="#2a2420" stroke-width="1.8" stroke-linecap="round"/>${a.glasses?`<g fill="none" stroke="#2a2420" stroke-width="1.6"><circle cx="53" cy="54" r="5.6"/><circle cx="67" cy="54" r="5.6"/><path d="M58.6 54h2.8"/></g>`:''}${a.earring?`<circle cx="42.4" cy="60" r="2.2" fill="#e9b949"/>`:''}<path d="M47 85q13 8 26 0" fill="none" stroke="#00000022" stroke-width="2"/></g></svg>`};
-$('mems').innerHTML=MEM.map(m=>`<li class="mem"><div class="mtop">${avatar(m)}<div><h3>${esc(m.name)}</h3><p>${m.meta.split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</p></div></div><p>${esc(m.text)}</p><ul class="picks">${m.picks.map(n=>byNo.get(n)).filter(Boolean).map(b=>`<li><button data-no="${b.no}">${cover(b,1)}『${esc(b.title)}』</button></li>`).join('')}</ul></li>`).join('');
+$('mems').innerHTML=MEM.map(m=>`<li class="mem"><div class="mtop">${avatar(m)}<div><h3>${esc(m.name)}</h3><p>${m.meta.split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</p></div></div><p class="mtx">${esc(m.text)}</p><button class="mmore" type="button" aria-expanded="false">더 보기</button><ul class="picks">${m.picks.map(n=>byNo.get(n)).filter(Boolean).map(b=>`<li><button data-no="${b.no}">${cover(b,1)}『${esc(b.title)}』</button></li>`).join('')}</ul></li>`).join('');
+// 멤버 소개: 폰에서는 두 줄만, '더 보기'로 소개와 고른 책을 펼침
+$('mems').addEventListener('click',e=>{const t=e.target.closest('.mmore');if(!t)return;const m=t.closest('.mem'),o=m.classList.toggle('open');t.textContent=o?'접기':'더 보기';t.setAttribute('aria-expanded',o)});
 
 /* 지금 읽는 책 */
 $('lineup').innerHTML=B.filter(b=>b.season===S).sort((a,b)=>a.no-b.no).map(b=>{
@@ -548,7 +552,7 @@ $('lineup').innerHTML=B.filter(b=>b.season===S).sort((a,b)=>a.no-b.no).map(b=>{
 {const n=byNo.get(nextNo);if(n&&n.y24)$('nowbuy').innerHTML=ybuy(n,'btn','다음 책 ')}
 
 /* 멤버 한줄평 */
-$('notes').innerHTML=B.filter(b=>(R[b.no]||b.sum)&&!$('talk-'+b.no)).sort((a,b)=>b.no-a.no).map(b=>`<li class="nt"><button class="nc" data-no="${b.no}" aria-label="${esc(b.title)} 기록 보기">${cover(b,1)}</button><div><button class="ntt" data-no="${b.no}">『${esc(b.title)}』</button><time>${ymd(b.date)} · ${b.season}번째 바퀴</time>${(R[b.no]||[]).map(t=>`<q>${esc(t)}</q>`).join('')}${b.sum?`<q>${esc(b.sum)}<small>모임 총평</small></q>`:''}</div></li>`).join('');
+$('notes').innerHTML=B.filter(b=>(R[b.no]||b.sum)&&!$('talk-'+b.no)).sort((a,b)=>b.no-a.no).slice(0,6).map(b=>`<li class="nt"><button class="nc" data-no="${b.no}" aria-label="${esc(b.title)} 기록 보기">${cover(b,1)}</button><div><button class="ntt" data-no="${b.no}">『${esc(b.title)}』</button><time>${ymd(b.date)} · ${b.season}번째 바퀴</time>${(R[b.no]||[]).map(t=>`<q>${esc(t)}</q>`).join('')}${b.sum?`<q>${esc(b.sum)}<small>모임 총평</small></q>`:''}</div></li>`).join('');
 
 /* 모임 기록 */
 let q='',gf='',asc=false,view='list';
@@ -595,7 +599,7 @@ function show(no){
   const T=TOPIC[no];
   pn.innerHTML=`<button class="x" id="x" type="button" aria-label="닫기">×</button>
   <div class="dh">${cover(b)}<div>${b.theme?`<p class="kick">${esc(b.theme)}</p>`:''}<h2 id="dt">${esc(b.title)}</h2>${b.author?`<p class="da">${esc(b.author)}</p>`:''}</div></div>
-  <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${WAYN[no]?`<div><dt>이날의 방식</dt><dd class="dway">${WAYN[no].map(([i,n])=>`<a href="ways/#${i}">${esc(n)}</a>`).join('')}</dd></div>`:''}</dl>
+  <dl class="df">${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${WAYN[no]?`<div><dt>이날의 방식</dt><dd class="dway">${WAYN[no].map(([i,n])=>`<a href="15/#${i}">${esc(n)}</a>`).join('')}</dd></div>`:''}</dl>
   ${STORY[no]?`<div class="dsec"><h3>함께 나눈 이야기</h3><p>${esc(STORY[no])}</p>${$('talk-'+no)?`<a class="more" href="#talk-${no}">이날의 이야기 전체 보기</a>`:''}</div>`:''}
   ${T?`<div class="dsec">${T.books?`<h3>이날 가져온 책</h3><p>${esc(T.q)}</p><ul class="tbooks">${T.books.map(t=>`<li>『${esc(t)}』</li>`).join('')}</ul>`:''}<p class="tnote">${esc(T.note)}</p></div>`:''}
   ${b.sum?`<div class="dsec"><h3>모임 총평</h3><p class="qt2">“${esc(b.sum)}”</p></div>`:''}
@@ -649,17 +653,18 @@ let tz;const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeou
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-share]');if(!t)return;const b=byNo.get(+t.dataset.share),url=`https://kogung.com/b/${b.no}/`,title=`『${b.title.replace(/^.+? 읽기 · /,'')}』 · 고궁독서`;
   if(navigator.share){try{await navigator.share({title,url});return}catch(err){if(err&&err.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);say('링크를 복사했어요')}catch(_){prompt('이 주소를 복사해 주세요',url)}});
-// 그해 이맘때: 오늘과 날짜가 가장 가까운 지난해 모임 한 권
+// 그해 이맘때: 오늘과 날짜가 가장 가까운 지난해 모임 한 권 (오늘의 문장 카드 아래에 한 줄로)
+let AGO='';
 (()=>{const now=new Date(),y=now.getFullYear(),doy=t=>Math.round((Date.UTC(2001,t.getMonth(),t.getDate())-Date.UTC(2001,0,1))/864e5),td=doy(now);
   const line=b=>(R[b.no]||[])[0]||(STORY[b.no]||'').split(/(?<=[.?!])\s/)[0]||b.sum||(TOPIC[b.no]&&TOPIC[b.no].books?'가져온 책 '+TOPIC[b.no].books.slice(0,2).map(t=>`『${t}』`).join(', ')+(TOPIC[b.no].books.length>2?` 외 ${TOPIC[b.no].books.length-2}권`:''):'');
   const c=B.filter(b=>b.title&&b.date&&+b.date.slice(0,4)<y).map(b=>{const [Y,M,D]=b.date.split('-').map(Number);let g=Math.abs(doy(new Date(Y,M-1,D))-td);g=Math.min(g,365-g);return{b,g}}).filter(x=>x.g<=10)
     .sort((a,c)=>(a.g>3)-(c.g>3)||(line(c.b)?1:0)-(line(a.b)?1:0)||a.g-c.g||c.b.date.localeCompare(a.b.date));
-  if(!c.length)return;const{b,g}=c[0],n=y-+b.date.slice(0,4),q=line(b),el=$('ago');
-  el.innerHTML=`<button type="button" data-no="${b.no}">${cover(b,1)}<span><small>${n}년 전 ${g<=3?'이번 주':'이맘때'}</small><b>${/ 읽기 · /.test(b.title)?esc(b.title):`『${esc(b.title)}』`}</b>${q?`<span class="q">${q.startsWith('가져온 책 ')?esc(q):`“${esc(q.length>70?q.slice(0,68)+'…':q)}”`}</span>`:''}<span class="d">${ymd(b.date)}</span></span></button>`;el.hidden=false})();
+  if(!c.length)return;const{b,g}=c[0],n=y-+b.date.slice(0,4);
+  AGO=`<button type="button" class="agob" data-no="${b.no}">${cover(b,1)}<span><small>${n}년 전 ${g<=3?'이번 주':'이맘때'} 함께 읽은 책</small><b>${/ 읽기 · /.test(b.title)?esc(b.title):`『${esc(b.title)}』`}</b></span></button>`})();
 // 오늘의 문장: ‘간직하고 싶은 문장’ 가운데 날마다 하나 (짧은 문장에서 고르고, 같은 날엔 누구에게나 같은 문장)
 (()=>{const pool=[];for(const [k,v] of Object.entries(LINES)){const b=byNo.get(+k);if(!b||!done(b))continue;v.forEach(([t,p])=>{if(t.length<=130)pool.push({b,t,p})})}
-if(!pool.length)return;pool.sort((x,y)=>hash(x.t)-hash(y.t));const n=new Date(),day=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5),x=pool[day%pool.length],el=$('tday');
-el.innerHTML=`<small>오늘의 문장</small><blockquote>${esc(x.t)}</blockquote><div class="s"><button type="button" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><a href="lines/">문장 모음 →</a></div>`;el.hidden=false})();
+if(!pool.length&&!AGO)return;pool.sort((x,y)=>hash(x.t)-hash(y.t));const n=new Date(),day=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5),x=pool.length?pool[day%pool.length]:null,el=$('tday');
+el.innerHTML=(x?`<small>오늘의 문장</small><blockquote>${esc(x.t)}</blockquote><div class="s"><button type="button" data-no="${x.b.no}">${isTopic(x.b)?esc(x.b.title):`『${esc(x.b.title)}』`}${x.p?` · ${esc(x.p)}`:''}</button><a href="lines/">문장 모음 →</a></div>`:'')+(AGO?`<div class="ago2">${AGO}</div>`:'');el.hidden=false})();
 // 15주년(2027년 4월 11일) 한 달 전부터 4월 말까지 첫 화면 알림
 (()=>{const now=new Date(),t=new Date(2027,3,11),n=Math.ceil((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(n>30||n<-19)return;const a=$('ann');
   a.innerHTML=`<span>${n>0?`고궁독서 15주년까지 D-${n}`:n===0?'오늘, 고궁독서 15주년이에요':'고궁독서가 15주년을 맞았어요'}</span><span>15년 이야기 보기 →</span>`;a.hidden=false})();
