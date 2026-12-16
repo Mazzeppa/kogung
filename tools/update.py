@@ -143,6 +143,30 @@ def sheet_lines():
     return out or None
 
 
+def sheet_stories(d):
+    """시트 [도서]아카이빙의 '나눈 이야기' 칸 → {no: 글}.
+    머리글(1~2행)에서 '나눈 이야기' 칸을 찾아요. Apps Script가 그 칸을 보내지 않으면 None을 돌려줘 content.json의 STORY를 그대로 둬요.
+    칸이 비어 있는 책(팟캐스트 대본에서 따로 넣은 이야기 등)은 홈페이지 글을 그대로 두고, 지우지도 않아요.
+    멤버 이름이 들어간 글은 싣지 않고(그 책은 지금 홈페이지 글을 그대로 둬요) 책 번호만 알려 줘요. 다른 반영은 멈추지 않아요."""
+    col = None
+    for r in d['data'][:2]:
+        cells = [str(c).strip() for c in r]
+        if '나눈 이야기' in cells:
+            col = cells.index('나눈 이야기'); break
+    if col is None:
+        print("시트에서 '나눈 이야기' 칸을 찾지 못했어요 (Apps Script가 그 칸까지 보내는지 확인). 나눈 이야기는 그대로 둬요."); return None
+    out, skipped = {}, []
+    for r in d['data'][2:]:
+        if not r or not isinstance(r[0], int) or len(r) <= col: continue
+        s = str(r[col]).strip()
+        if not s: continue
+        for a, b in TEXT_FIX: s = s.replace(a, b)
+        if any(n in s for n in NAMES): skipped.append(r[0]); continue
+        out[str(r[0])] = s
+    if skipped: print('이름이 들어 있어 홈페이지에 싣지 않은 나눈 이야기 (시트 확인):', ', '.join(map(str, skipped)))
+    return out
+
+
 def save_cover(url, no):
     im = Image.open(io.BytesIO(get(url))).convert('RGB')
     im = im.resize((240, round(im.height * 240 / im.width)), Image.LANCZOS)
@@ -245,13 +269,19 @@ def main():
     if json.dumps(meta, sort_keys=True) != meta0 or changed:
         json.dump(meta, open(P('data', 'meta.json'), 'w'), ensure_ascii=False, indent=0)
     L = sheet_lines()
+    SK = sheet_stories(d) or {}
     content = json.load(open(P('data', 'content.json')))
     lines_changed = L is not None and L != content.get('LINES')
     if lines_changed:
         content['LINES'] = L
-        json.dump(content, open(P('data', 'content.json'), 'w'), ensure_ascii=False, indent=1)
         new.append(f'간직하고 싶은 문장 {sum(len(v) for v in L.values())}개')
-    if not changed and not lines_changed:
+    story_new = sorted((k for k, v in SK.items() if content['STORY'].get(k) != v), key=int)
+    if story_new:
+        content['STORY'].update({k: SK[k] for k in story_new})
+        new.append(f"나눈 이야기 {len(story_new)}권 ({', '.join(story_new[:10])}{' 외' if len(story_new) > 10 else ''})")
+    if lines_changed or story_new:
+        json.dump(content, open(P('data', 'content.json'), 'w'), ensure_ascii=False, indent=1)
+    if not changed and not lines_changed and not story_new:
         print('시트에 바뀐 기록이 없어요.'); return
     if changed: json.dump(out, open(P('data', 'site.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     build_site.main()
