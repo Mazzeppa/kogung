@@ -5,7 +5,7 @@ build_site.py가 data/content.json의 VIDEO(손으로 넣은 것, 챕터 포함)
 영상 제목에 책 제목이 들어 있어야 해요. 『』·‘’ 안의 제목을 먼저 보고, 없으면 제목 전체에서 찾아요.
 '하이라이트'가 들어간 영상은 하이라이트, 나머지는 전체로 붙여요. 쇼츠는 건너뛰어요.
 """
-import json, os, re, sys, urllib.request
+import json, os, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,9 +14,16 @@ HANDLE = 'kogung.reading'
 NS = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015', 'm': 'http://search.yahoo.com/mrss/'}
 
 
-def get(url):
+def get(url, tries=4):
+    """유튜브가 가끔 500·503을 돌려줘서, 잠깐 쉬었다가 몇 번 더 받아 봐요"""
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ko'})
-    with urllib.request.urlopen(req, timeout=30) as r: return r.read().decode('utf-8', 'replace')
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r: return r.read().decode('utf-8', 'replace')
+        except Exception as e:
+            code = getattr(e, 'code', 0)
+            if i == tries - 1 or (code and code < 500 and code != 429): raise
+            time.sleep((4, 10, 20)[min(i, 2)])
 
 
 def channel_id(meta):
@@ -37,6 +44,23 @@ def feed(cid):
         out.append({'id': vid, 'title': e.findtext('a:title', '', NS), 'date': e.findtext('a:published', '', NS)[:10],
                     'shorts': '/shorts/' in link})
     return out
+
+
+def videos_page(cid):
+    """RSS가 계속 안 될 때: 채널의 '동영상' 탭에서 영상 번호와 제목을 읽어요 (올린 날은 알 수 없어 오늘로 봐요)"""
+    h = get(f'https://www.youtube.com/channel/{cid}/videos')
+    un = lambda t: json.loads('"' + t + '"')
+    found = {}
+    for pat in (r'"videoRenderer":\{"videoId":"([\w-]{11})".{0,3000}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"',
+                r'"lockupViewModel":\{.{0,6000}?"title":\{"content":"((?:[^"\\]|\\.)*)".{0,6000}?"contentId":"([\w-]{11})"',
+                r'"lockupViewModel":\{.{0,6000}?"contentId":"([\w-]{11})".{0,6000}?"title":\{"content":"((?:[^"\\]|\\.)*)"'):
+        for m in re.finditer(pat, h, re.S):
+            a, b = m.group(1), m.group(2)
+            vid, title = (a, b) if re.fullmatch(r'[\w-]{11}', a) and not re.fullmatch(r'[\w-]{11}', b) else (b, a)
+            try: found.setdefault(vid, un(title))
+            except Exception: pass
+    today = time.strftime('%Y-%m-%d')
+    return [{'id': k, 'title': v, 'date': today, 'shorts': False} for k, v in found.items()]
 
 
 norm = lambda s: re.sub(r'[\s\W_]+', '', s or '').lower()
@@ -69,16 +93,25 @@ def main():
     books = [b for b in json.load(open(P('data', 'site.json')))['B'] if b[2]]
     cid0 = meta.get('yt_channel')
     try:
-        vids = feed(channel_id(meta))
+        cid = channel_id(meta)
     except Exception as e:
-        print('유튜브를 읽지 못해 이번에는 건너뛰어요:', e); return
+        print('유튜브 채널을 읽지 못해 이번에는 건너뛰어요:', e); return
+    try:
+        vids = feed(cid)
+    except Exception as e:
+        print('유튜브 새 영상 목록(RSS)을 읽지 못해 채널 화면에서 읽어요:', e)
+        try:
+            vids = videos_page(cid)
+            if not vids: raise RuntimeError('채널 화면에서 영상을 찾지 못했어요')
+        except Exception as e2:
+            print('유튜브를 읽지 못해 이번에는 건너뛰어요:', e2); return
     if meta.get('yt_channel') != cid0:
         json.dump(meta, open(meta_p, 'w'), ensure_ascii=False, indent=0)
     added = []
     for v in sorted(vids, key=lambda v: v['date']):
         if v['shorts'] or not v['id'] or v['id'] in known: continue
         no = match(v['title'], books, v['date'] or '9999')
-        if not no: print('어느 모임인지 못 찾은 영상:', v['title']); continue
+        if not no: print('어느 모임인지 못 찾은 영상:', v['id'], v['title']); continue
         lst = auto.setdefault(str(no), [])
         lst.append([kind(v['title']), v['id']])
         lst.sort(key=lambda x: x[0] != '하이라이트')  # 하이라이트를 먼저
