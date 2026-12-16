@@ -493,7 +493,7 @@ def lines_page(d, c, done):
             '<section class="draw" id="draw"><h2>고민으로 문장 뽑기</h2><p>요즘 마음에 가까운 말을 하나 골라 보세요. 함께 읽은 책에서 문장 한 줄을 뽑아 드려요.</p>'
             '<div class="chips" id="chips"></div>'
             '<div class="dwrap" id="dwrap" hidden><div class="dcard" id="dcard" aria-live="polite"></div>'
-            '<div class="dact"><button class="p" id="again" type="button">다른 문장 뽑기</button><button id="save" type="button">이미지로 저장</button><a id="dbook" href="/">이 책의 기록 보기</a></div></div></section>'
+            '<div class="dact"><button class="p" id="again" type="button">다른 문장 뽑기</button><button id="save" type="button">이미지로 저장</button><button id="savest" type="button">스토리용 저장</button><a id="dbook" href="/">이 책의 기록 보기</a></div></div></section>'
             '<h2 class="lh">책마다 모아 보기</h2>')
     for no, v in L:
         b = by[no]; t = esc(b[2] if ' 읽기 · ' in b[2] else f'『{b[2]}』')
